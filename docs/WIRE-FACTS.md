@@ -2595,21 +2595,34 @@ So the sentinel, not the group, is what guarantees nothing is stored.
   the catalogue); `bundleId` repeats across 19 groups of titles. Resolve on
   `titleName` (case-insensitive) and fail on an ambiguous match, as the SDK's
   `Resolve…ByName` methods do; never on `bundleId`.
-- **Do not pre-validate at plan time by default.** The create reports every unknown
-  app in one `400`, attributed by index. Map each
-  `steps[0].components[0].configuration.apps[n].appId` `NOT_FOUND` back to the
-  attribute of app `n` and say the title is not in the Jamf App Catalog even though
-  App Installers lists it. That is the authority, costs no extra request, and
-  cannot go stale between plan and apply. Resolve names before the create so the
-  index mapping holds.
-- **If an earlier warning is wanted, probe with a sentinel.** Send a create that
-  cannot succeed: a non-blank `name`, any non-empty `scope.deviceGroups` (the group
-  need not exist), and the apps to check followed by an id no catalogue holds, e.g.
-  `ZZZ-NOT-A-TITLE`, **last**. Require the sentinel in the error list; if it is
-  missing the server stopped at the first error and every id after it is unchecked,
-  so treat the probe as unusable rather than as "all available". At most 40 apps
-  per request. Never drop the sentinel: a valid list with a fake group is created.
-  Make the result a warning, not an error — it is advisory the moment it is read.
+- **Validate at plan time, by default, only when the plan will write.** Decided
+  2026-12-09. Run the probe below from the resource's plan modification when the
+  planned action is a **create or an update**, and **never** for a no-change plan, a
+  destroy, a refresh, a read or an import: those do not send the alme config, so a
+  probe there is a request for nothing and a title that has since left the
+  catalogue must not fail a plan that changes nothing. In framework terms: skip when
+  the plan is null (destroy) or equal to the state (no change); on update skip when
+  no alme component differs. Skip too when any `appId` is still unknown at plan time
+  (a name resolved from a data source that has not been read yet), and leave that
+  to the create. Offer a provider-level switch to turn it off, since it costs one
+  extra `POST` per planned resource.
+- **Confirmed absence is an error; an unusable probe is not.** The server's
+  `NOT_FOUND` for an `appId` is what the create would answer, so report it as an
+  error on that app's attribute — not stale in any way that matters, since a title
+  that leaves the catalogue before apply fails there instead. Say it is not in the
+  Jamf App Catalog even though App Installers lists it. A probe that cannot be read
+  (sentinel missing from the errors, a non-400, a transport error) is a warning at
+  most: fall through to the create, which stays the authority and reports the same
+  per-index errors. Resolve names before the probe so indexes map back to
+  attributes.
+- **Probe with a sentinel.** Send a create that cannot succeed: a non-blank `name`,
+  any non-empty `scope.deviceGroups` (the group need not exist), and the apps to
+  check followed by an id no catalogue holds, e.g. `ZZZ-NOT-A-TITLE`, **last**.
+  Require the sentinel in the error list; if it is missing the server stopped at
+  the first error and every id after it is unchecked, so treat the probe as
+  unusable rather than as "all available". At most 40 apps per request, the
+  component's own limit. Never drop the sentinel: a valid list with a fake group is
+  created.
 
 ## Jamf Security Cloud (`securitycloud`)
 
