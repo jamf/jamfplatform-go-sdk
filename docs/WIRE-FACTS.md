@@ -3834,8 +3834,14 @@ submission needs. And the create's declared `href` example is
 not the gateway, so not callable by this SDK, the same shape already recorded
 for the App Installers create. `DealRegistrationCreated.ID` is the field to use.
 
+**Update 2026-12-09: the item read is fixed.** `GET /partners/v1/deal-registrations/00000000-0000-4000-8000-000000000000`
+answers `404 NOT_FOUND` "Unable to find deal registration with id …" (3/3, curl and
+SDK; the list control answers `200 {"totalCount":0,"results":[]}`), which is what the
+spec declares. The create still answers the 500. The empty collection leaves no
+identifier for a real round-trip.
+
 Pinned by `TestAcceptance_AccountDealRegistrationItemAndCreate`, which
-**asserts** both 500s rather than calling `skipOnServerError`: that helper is
+**asserts** the create's 500 (and, until 2026-12-09, the item's) rather than calling `skipOnServerError`: that helper is
 right for a transient 5xx and precisely wrong for a permanent one, since a
 skipping test can never report the fix. Each branch names its replacement
 coverage, and the test fails loudly if the create ever *succeeds* — a deal
@@ -5390,3 +5396,13 @@ The gateway mounts the API at `/declarative-assets` (`listen_path: /api/declarat
 - **The hosted route works end to end**: `InitiateHostedUpload` issues temporary credentials for bucket `us-east-1-prod-jcds2-file-objects`, path `tmp/{uuid}/`; a plain S3 `PutObject` at `path + fileName` succeeds, and `CreateAssetPayload` with `{fileName, contentType}` registers it. A fresh asset reads `fileStatus: "syncing"`. The credentials are write-only, so the object cannot be deleted by the caller. This route is the Declarative Assets service's own, not the deprecated Pro `InitiateJCDSUploadV1`.
 - Pagination and the list `name` filter are exercised only on a one-row list; `ListAssets` uses `totalCount` pagination on the spec's `page`/`page-size` (max 100) and has not been probed with more than 100 assets.
 
+
+### Security Cloud device lookup by email is routed (2026-12-09)
+
+`POST /securitycloud/v1/devices/lifecycle/search` (`SearchDevicesByEmailV1`),
+published at v2580 and unrouted earlier on 2026-12-09, answers
+`200 {"devices":[]}` for an email that matches no device, 2/2, on an EU
+environment credential. A bogus path in the same namespace answered
+`403 BAD_PERMISSIONS` in the same invocation, so the route is live rather than the
+namespace being open. Pinned by `TestAcceptance_SecurityCloudDeviceLookupRouted`.
+A lookup that matches a real device was not exercised.

@@ -2745,44 +2745,40 @@ func TestAcceptance_SecurityCloudUemConnectAcceptNegotiation(t *testing.T) {
 // Device lookup by email and move to group
 // ---------------------------------------------------------------------------
 
-// TestAcceptance_SecurityCloudDeviceLookupUnroutedAtGateway pins that
-// POST /v1/devices/lifecycle/search, published at v2580, is NOT yet routed on
-// the prod gateway: it answers the same repeated 403 BAD_PERMISSIONS as a bogus
-// path in the same namespace, while a known path answers 200 in the same run
-// (US environment credential, 2026-12-09). It fails the day the gateway routes
-// it — flip it into a real lookup test then, never delete it. The two group
-// writes, unrouted at v2580, were routed by 2026-12-09 and are pinned by
+// TestAcceptance_SecurityCloudDeviceLookupRouted pins that
+// POST /v1/devices/lifecycle/search, published at v2580, now reaches the service.
+// It was unrouted on 2026-12-09 morning (repeated 403 BAD_PERMISSIONS, identical
+// to a bogus path); by the same afternoon it answered 200 {"devices":[]} for an
+// email that matches no device, twice, while a bogus path in the same namespace
+// still answered 403 BAD_PERMISSIONS in the same invocation (EU environment
+// credential). An unknown email is an empty result, not an error, so the lookup
+// creates and changes nothing. The two group writes are pinned by
 // TestAcceptance_SecurityCloudDeviceGroupWritesRouted.
-func TestAcceptance_SecurityCloudDeviceLookupUnroutedAtGateway(t *testing.T) {
+func TestAcceptance_SecurityCloudDeviceLookupRouted(t *testing.T) {
 	sc := accSecurityCloudClient(t)
 	ctx := context.Background()
 
-	assertUnrouted := func(what string, err error) {
-		t.Helper()
-		var apiErr *jamfplatform.APIResponseError
-		if !errors.As(err, &apiErr) {
-			t.Fatalf("%s: error = %v, want a 403 BAD_PERMISSIONS (routed now? flip this test)", what, err)
-		}
-		if !apiErr.HasStatus(http.StatusForbidden) || !strings.Contains(apiErr.Body, "BAD_PERMISSIONS") {
-			t.Errorf("%s: status %d body %q, want 403 BAD_PERMISSIONS", what, apiErr.StatusCode, apiErr.Body)
-		}
-	}
-
-	// Controls: a known path answers, a bogus one is the unrouted tell.
-	if _, err := sc.ListDeviceGroupsV2(ctx); err != nil {
-		t.Fatalf("control ListDeviceGroupsV2 failed: %v", err)
-	}
+	// Control: a bogus path in the same namespace is the unrouted tell.
 	jc, err := initJSCAcceptanceClient()
 	if err != nil {
 		t.Fatal(err)
 	}
 	tr := jc.Transport()
 	var sink any
-	assertUnrouted("bogus path", tr.Do(ctx, http.MethodGet, tr.APIPrefix("securitycloud", "v1")+"/bogus-path-zz", nil, &sink))
+	err = tr.Do(ctx, http.MethodGet, tr.APIPrefix("securitycloud", "v1")+"/bogus-path-zz", nil, &sink)
+	var apiErr *jamfplatform.APIResponseError
+	if !errors.As(err, &apiErr) || !apiErr.HasStatus(http.StatusForbidden) || !strings.Contains(apiErr.Body, "BAD_PERMISSIONS") {
+		t.Fatalf("control bogus path: error = %v, want 403 BAD_PERMISSIONS", err)
+	}
 
-	for range 2 { // repeat: a one-off 403 proves nothing
-		_, err := sc.SearchDevicesByEmailV1(ctx, &securitycloud.DeviceIdentifiersSearchRequest{Emails: []string{"nobody@example.invalid"}})
-		assertUnrouted("SearchDevicesByEmailV1", err)
+	for range 2 { // repeat: a one-off answer proves nothing
+		got, err := sc.SearchDevicesByEmailV1(ctx, &securitycloud.DeviceIdentifiersSearchRequest{Emails: []string{"nobody@example.invalid"}})
+		if err != nil {
+			t.Fatalf("SearchDevicesByEmailV1: %v (unrouted again? the route answered 200 on 2026-12-09)", err)
+		}
+		if got == nil || len(got.Devices) != 0 {
+			t.Errorf("SearchDevicesByEmailV1 for an unknown email = %+v, want an empty devices list", got)
+		}
 	}
 }
 
