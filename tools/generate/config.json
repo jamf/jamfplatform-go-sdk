@@ -157,6 +157,9 @@
           "removeWhen": "the blueprints spec declares JamfAppCatalogComponent"
         }
       ],
+      "docNotes": {
+        "JamfAppCatalogApp": "AppID is not an App Installers title id: the catalogue is a subset of those titles, and nothing on a title says which are in it. A create reports every unknown app in one 400, attributed by index (steps[0].components[0].configuration.apps[n].appId, NOT_FOUND)."
+      },
       "lenientScalarRoots": [
         "Component"
       ],

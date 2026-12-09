@@ -1168,6 +1168,9 @@ type IntelligenceSettingsDeclarationPayload struct {
 }
 
 // JamfAppCatalogApp An app from the Jamf App Catalog.
+// AppID is not an App Installers title id: the catalogue is a subset of those titles, and nothing on a
+// title says which are in it. A create reports every unknown app in one 400, attributed by index
+// (steps[0].components[0].configuration.apps[n].appId, NOT_FOUND).
 // Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
 // spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
 // promise until then.

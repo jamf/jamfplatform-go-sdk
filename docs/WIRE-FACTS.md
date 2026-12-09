@@ -2583,6 +2583,33 @@ request still needs a non-empty `scope.deviceGroups` and a non-blank `name`
 exist: a zero-UUID group with a valid app answers `201` (probed 2026-12-09, deleted).
 So the sentinel, not the group, is what guarantees nothing is stored.
 
+**For a consumer (the Terraform provider), from the above.**
+
+- **Where `appId` comes from.** Users will take it from the App Installers titles
+  data source, or the provider will resolve a title *name* to an id. Either way the
+  id is an App Installers id, which is a superset of the catalogue: about half of
+  the titles on `eu` are refused. A resolver cannot make a title valid; it can only
+  find the id.
+- **Name resolution is safe enough, bundle id is not.** In the 377 titles on `eu`,
+  `titleName` is unique except for one pair (`ExpressVPN`, two ids, both absent from
+  the catalogue); `bundleId` repeats across 19 groups of titles. Resolve on
+  `titleName` (case-insensitive) and fail on an ambiguous match, as the SDK's
+  `Resolve…ByName` methods do; never on `bundleId`.
+- **Do not pre-validate at plan time by default.** The create reports every unknown
+  app in one `400`, attributed by index. Map each
+  `steps[0].components[0].configuration.apps[n].appId` `NOT_FOUND` back to the
+  attribute of app `n` and say the title is not in the Jamf App Catalog even though
+  App Installers lists it. That is the authority, costs no extra request, and
+  cannot go stale between plan and apply. Resolve names before the create so the
+  index mapping holds.
+- **If an earlier warning is wanted, probe with a sentinel.** Send a create that
+  cannot succeed: a non-blank `name`, any non-empty `scope.deviceGroups` (the group
+  need not exist), and the apps to check followed by an id no catalogue holds, e.g.
+  `ZZZ-NOT-A-TITLE`, **last**. Require the sentinel in the error list; if it is
+  missing the server stopped at the first error and every id after it is unchecked,
+  so treat the probe as unusable rather than as "all available". At most 40 apps
+  per request. Never drop the sentinel: a valid list with a fake group is created.
+  Make the result a warning, not an error — it is advisory the moment it is read.
 
 ## Jamf Security Cloud (`securitycloud`)
 
