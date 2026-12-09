@@ -2517,6 +2517,69 @@ environment or global is not established from one environment. Every probe
 blueprint that was created was deleted, and a re-list of the probe prefix
 came back empty. Report upstream.
 
+### `com.jamf.alme` (Jamf App Catalog) is live ahead of the bundle (2026-12-09)
+
+Probed under environment scope on `eu`, a static device group with no members as
+the scope so nothing deploys, and `ListBlueprintComponents` at 200 as the control in
+the same invocation. The component is carried by the `jamf-app-catalog` spec
+overlay (see [STYLE.md](STYLE.md#spec-overlays)); the bundle does not declare it
+yet.
+
+**Round-trip.** Create and read agree on every schedule form: `daily`; `weekly`
+with `repeatFrequency`, `weekDays` and `endDate`; `monthly` with `monthDays`;
+several windows on one app; `timeZone`.
+
+**Server validation** (field checks run before business rules, and
+`scope.deviceGroups` is checked before any component):
+
+| input | answer |
+|---|---|
+| `weekly` without `weekDays` or `repeatFrequency` | `400 FIELD_IS_REQUIRED` |
+| `monthly` without `monthDays` | `400` |
+| the same `appId` twice in one component | `400 ITEM_ALREADY_EXISTS` |
+| an `appId` the catalogue does not hold | `400 NOT_FOUND` |
+
+**Where the wire disagrees with the overlay's schema** (the overlay follows the
+source; the cost is recorded here):
+
+- `apps: []` is accepted (`201`) against `minItems: 1`.
+- The schema's example `appId` `"0F3"` does not exist (`NOT_FOUND`).
+- `schedule: null` reads back as `{}` through the SDK.
+
+**The App Catalog is a subset of the App Installers titles**
+(`GET /pro/v1/app-installers/titles`): 189 of the 377 titles on `eu` are catalogue
+apps, 188 answer `NOT_FOUND` (swept 2026-12-09). Not every installer title is a
+catalogue app: `027` and `029` are absent, while `0BC` (Chrome), `0C9` (Slack),
+`0F9` (Zoom), `0B3` (Firefox) and `5E3` (Teams) are valid.
+
+**Nothing on a title says which.** The list row (`id`, `bundleId`, `titleName`,
+`publisher`, `iconUrl`, `version`, `installationPathShared`) and the detail read
+(`sizeInBytes`, `minimumOsVersion`, `architecture`, `mediaSourceType`,
+`originalMediaSources`, `packageSigningIdentity`, `launchDaemonIncluded`,
+`notificationAvailable`, `suppressAutoUpdate`, `availabilityDate`, …) carry the
+same keys for a member and a non-member, and a 60-title stratified sample (30 each)
+found no field that separates them: `mediaSourceType`, `architecture`, `language`
+and the notification and daemon flags are evenly split or constant. Only two
+weak tendencies appeared, neither usable as a test: every sampled member has
+`availabilityDate` from 2026-09 onward (so an older date reads as absent, but half
+of the newer ones are absent too), and all eight `installationPathShared: true`
+titles are absent. Membership is per publisher too, not per vendor — 23 of 218
+publishers are mixed (Adobe: 4 present, 54 absent; Microsoft: 16 and 3). The
+component's own record (`GET /blueprint-components/com.jamf.alme`) carries only
+`meta.supportedOs: {}`, and there is no catalogue list endpoint.
+
+**A membership check that stores nothing exists: one create that cannot succeed.**
+`POST /blueprints/v1/blueprints` validates every `apps[n].appId` and answers one
+`400` listing a `NOT_FOUND` per unknown index
+(`steps[0].components[0].configuration.apps[n].appId`), not just the first. A
+request that also carries an id no catalogue holds therefore can never be created,
+yet still reports on every other id, up to the component's 40-app limit. The sweep
+above was ten such requests (one sentinel plus 39 titles each), all `400`, nothing
+stored, the blueprint list unchanged. The acceptance test uses the same form. The
+scope group is still resolved before components, so the request needs a real
+device group; an empty static group keeps even a successful create inert.
+
+
 ## Jamf Security Cloud (`securitycloud`)
 
 ### URL shape

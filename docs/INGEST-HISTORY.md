@@ -15,6 +15,22 @@ at the top.
 
 ## Builds
 
+**Spec overlay `jamf-app-catalog` introduced (2026-12-09), no bundle change.** The
+`blueprints` spec gains a mechanism for a change that is published upstream but
+not yet in a bundle: `overlays` in `tools/generate/config.json`
+([STYLE.md](STYLE.md#spec-overlays)). The first overlay creates five schemas
+(`JamfAppCatalogComponent`, `JamfAppCatalogConfiguration`, `JamfAppCatalogApp`,
+`JamfAppCatalogDeploymentConfiguration`, `JamfAppCatalogScheduleWindow`) and adds
+the `com.jamf.alme` variant to `Component`'s discriminator mapping and `oneOf`.
+`testing/blueprints-api.yaml` stays byte-identical to the v2647 bundle and
+`api/blueprints_api.json` does not change; the Go surface gains the five types,
+two property enums and their tolerant `UnmarshalJSON` (the `Component` subtree is
+a `lenientScalarRoots` root). **Removal condition:** the blueprints spec declares
+`JamfAppCatalogComponent` — generation then fails naming the overlay. Wire
+evidence: [WIRE-FACTS](WIRE-FACTS.md#comjamfalme-jamf-app-catalog-is-live-ahead-of-the-bundle-2026-12-09).
+Open items to report upstream: the schema example `appId` does not exist, and
+`minItems: 1` on `apps` is not enforced.
+
 **v2647 (bundle dated 2026-12-03) ingested: only `securitycloud-devices` changed, adding one operation; the v2580 move is now routed.** Archive
 SHA-256 `f6b317f5036cb1ad2180b420fe345ac0e447d2aa10ec49fdff60862fd9777931`.
 The other nineteen specs are `unchanged (since v2580)`; `_permissions/routes.yaml`
