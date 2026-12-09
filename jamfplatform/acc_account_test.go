@@ -735,8 +735,11 @@ func isUnattributedUpstreamFault(err error) bool {
 
 // TestAcceptance_AccountDealRegistrationItemAndCreate covers the two operations
 // GitOps v2204 added to account-partners — GET /v1/deal-registrations/{id} and
-// POST /v1/deal-registrations — and both currently answer a deterministic
-// 500 UPSTREAM_ERROR "The request could not be completed".
+// POST /v1/deal-registrations. The item read answered a deterministic
+// 500 UPSTREAM_ERROR "The request could not be completed" until 2026-12-09, when
+// it began answering the spec's 404 NOT_FOUND for an unknown id (3/3, curl and
+// SDK, with the list control at 200). The create still answers the 500, and the
+// history below is the original classification of both.
 //
 // Wire-classified 2026-09-18 with controls in the same invocation:
 // GET /partners/v1/deal-registrations answers 200 {"totalCount":0,"results":[]},
@@ -779,13 +782,14 @@ func TestAcceptance_AccountDealRegistrationItemAndCreate(t *testing.T) {
 	switch _, err := ac.GetDealRegistration(ctx, noSuchRegistration); {
 	case err == nil:
 		t.Errorf("GetDealRegistration returned a registration for %s, which cannot exist", noSuchRegistration)
-	case isUnattributedUpstreamFault(err):
-		t.Logf("GetDealRegistration: KNOWN FAULT, asserted not tolerated — deterministic 500 UPSTREAM_ERROR: %v", err)
 	default:
-		t.Errorf("GetDealRegistration no longer answers 500 UPSTREAM_ERROR (err=%v). "+
-			"If it now 404s for a nonexistent identifier the operation is fixed: replace this branch with "+
-			"a 404 assertion, add a real round-trip against an identifier from ListDealRegistrations, and "+
-			"update the account-partners section of docs/WIRE-FACTS.md", err)
+		var apiErr *jamfplatform.APIResponseError
+		if !errors.As(err, &apiErr) || !apiErr.HasStatus(404) || !strings.Contains(apiErr.Body, "NOT_FOUND") {
+			t.Errorf("GetDealRegistration for a nonexistent identifier: err = %v, want 404 NOT_FOUND as the spec declares", err)
+		}
+		// A round-trip against a real registration is not possible here: the
+		// organization's collection is empty (the control above), so there is no
+		// identifier to read. Add one when a credential with registrations exists.
 	}
 
 	// The create is probed with the minimum body the spec's own required set

@@ -534,9 +534,10 @@ agree.** A held row is marked `(**held**)` in its last column.
 | `securitycloud-categories-api.yaml` | `external/jsc-categories` | **v2362** |
 | `securitycloud-uem-connect-api.yaml` | `external/uem-connect` | **v2362** |
 | `securitycloud-enrollment-api.yaml` | `external/securitycloud-enrollment` | **v2362** |
-| `securitycloud-device-groups-api.yaml` | `external/securitycloud-devices` | **v2362** |
+| `securitycloud-device-groups-api.yaml` | `external/securitycloud-devices` | **v2647** |
 | `ai-governance-api.yaml` | `external/ai-governance` | **v2362** |
 | `audit-api.yaml` | `external/audit` | **v2362** |
+| `declarative-assets-api.yaml` | `external/declarative-asset-service` | **v2647** |
 | `account-licensing-api.yaml` | `external/account-licensing` | **v2362** |
 | `account-partners-api.yaml` | `external/account-partners` | **v2362** |
 | `account-sso-api.yaml` | `external/account-sso` | **v2495** |
@@ -588,7 +589,7 @@ carries exactly one scope).
 
 ### Current position and holds
 
-**At v2508 (2026-10-22): all twenty specs, nothing held.** jpapi is at v2508 (`POST /v2/mdm/commands` published again, whitelisted as `SendMdmCommandV2`); the other nineteen are byte-identical since v2495 or earlier. **Previously, at v2495 (2026-10-21):** `account-sso` is at v2495 (six `/v1/users` operations published, unrouted, not whitelisted); `account-organization` is newly carried (six operations, now mounted).
+**At v2647 (2026-12-03): all twenty-one specs, nothing held.** `declarative-asset-service` is newly carried as the `declarativeassets` package (seven operations, namespace `declarative-assets`; the spec's `servers` says `/declarative-asset-service`, which the gateway does not mount). `securitycloud-devices` is at v2647 (`PUT /v1/devices/group-assignment` published and whitelisted as `SetDevicesGroupAssignmentV1`; routed; `PUT /v1/devices/group` and `POST /v1/devices/lifecycle/search` now routed too); the other nineteen are byte-identical since v2580 or earlier. **Previously, at v2580 (2026-11-13):** `securitycloud-devices` is at v2580 (`POST /v1/devices/lifecycle/search` and `PUT /v1/devices/group` published and whitelisted as `SearchDevicesByEmailV1` / `MoveDevicesToGroupV1`; both unrouted at the gateway, see the disagreements table); the other nineteen are byte-identical since v2508 or earlier. **Previously, at v2508 (2026-10-22):** jpapi is at v2508 (`POST /v2/mdm/commands` published again, whitelisted as `SendMdmCommandV2`); the other nineteen are byte-identical since v2495 or earlier. **Previously, at v2495 (2026-10-21):** `account-sso` is at v2495 (six `/v1/users` operations published, unrouted, not whitelisted); `account-organization` is newly carried (six operations, now mounted).
 
 **Previously, at v2414 (2026-10-02):** jpapi and
 compliance-benchmarks are at v2414, the other seventeen byte-identical since
@@ -605,7 +606,7 @@ lifted hold with the evidence it rested on:
 |---|---|
 | `users` (User Inventory API) | Prod-published with real privileges, but every path 404s — `platform-users-directory` is flag-gated to dev. In `knownUnmapped`. |
 | `ai-visibility` (AI Visibility API) | First published at v2414: 24 Preview GETs under `/ai/governance/visibility`. The namespace is mounted, but every path — real or bogus — answers a repeated `403 BAD_PERMISSIONS`, and `ai-visibility:read` is in `_permissions` but not in the published permissions map and cannot be granted to an API integration. In `knownUnmapped`; ingest as a second spec in `aigovernance` when the capability is grantable. [Evidence](docs/WIRE-FACTS.md#ai-visibility-is-published-and-ungrantable-2026-10-02). |
-| `declarative-asset-service`, `inventory-api` | First in `external/` at v2495; `/declarative-asset-service` and `/inventory-api` are unmounted on the prod gateway (plain-text 404, 2026-10-21). In `knownUnmapped`. |
+| `inventory-api` | First in `external/` at v2495; `/inventory-api` is unmounted on the prod gateway (plain-text 404, re-probed 2026-12-09 on three credentials) and no prod gateway route or authorization policy names it. In `knownUnmapped`. |
 
 **Standing spec/wire disagreements.** Each is pinned by an acceptance test
 that fails the day it resolves, and that failure is the notification. Where the
@@ -635,14 +636,16 @@ recorded**, unless noted.
 | v1942's 146 withdrawn operations | still served on the wire; SDK deliberately stricter | — (see [WIRE-FACTS](docs/WIRE-FACTS.md#v1942-dropped-146-deprecated-operations-from-the-specs-every-one-is-live-2026-09-01)) |
 | `blueprints` `com.jamf.ddm-strict` | closed declaration `oneOf` in the spec, open on the wire | `TestAcceptance_Blueprint_DeclarationsComponentRoundTrip` |
 | `securitycloud` uem-connect `Accept` | `application/xml` answers 200 with XML against a JSON-only claim | `TestAcceptance_SecurityCloudUemConnectAcceptNegotiation` |
-| `account` deal-registration item + create | deterministic `500 UPSTREAM_ERROR` | `TestAcceptance_AccountDealRegistrationItemAndCreate` |
+| `account` deal-registration create | deterministic `500 UPSTREAM_ERROR` (the item read answers the spec's `404` since 2026-12-09) | `TestAcceptance_AccountDealRegistrationItemAndCreate` |
 | `account` distributor surface | `400 UPSTREAM_ERROR` "… via Skyway distributor service"; `500 UPSTREAM_ERROR` since 2026-10-08 | `TestAcceptance_AccountDistributorReads` |
 | `account` organization unknown ids | spec declares `404` for an unknown environment on PUT, DELETE and the tenants PUT; wire answers a deterministic `500 UPSTREAM_ERROR` for a zero UUID, a non-UUID and an already-deleted id | `TestAcceptance_AccountEnvironmentUnknownIDIs500` |
 | `account` organization privileges | `platform-environments:*` is gated by the gateway policy but absent from the published permissions map; carried in `permissionsMapExceptions` (expires when the map declares it) | `TestScopedPrivilegesUseGAVocabulary` |
 | `pro` `SendMdmCommandV2` privileges | spec lists four `x-required-privileges` as one flat array; the gateway selects one **per `commandType`** from the body (a credential without `recovery-lock:execute` is refused only for `SET_RECOVERY_LOCK`), so they are alternatives — marked by `config.privilegeAlternatives` (`MethodPrivileges.ScopedAlternatives`, godoc corrected). `recovery-lock:execute` is absent from the published map (`recovery-lock` is `{read}`); carried in `permissionsMapExceptions` | `TestAcceptance_Pro_SendMdmCommandV2UnknownDevice`, `TestScopedPrivilegesUseGAVocabulary` |
 | `account` privileges | stripped from the published specs by the pipeline; supplied by `config.requiredPrivileges` (see Packages) | `TestAccountRegistryPrivilegesComeFromGatewayPolicy` |
+| `declarativeassets` namespace | spec `servers` names `/declarative-asset-service`; gateway mounts `/declarative-assets` (plain-text 404 on the spec's). Namespace follows the gateway | `TestAcceptance_DeclarativeAssets_UnknownIDs` (control + routed refusals) |
 | `aigovernance` | every 2xx carries `Jamf-Preview: true`, invisible to the generated surface | `TestAcceptance_AiGovernancePreviewHeader` |
 | `aigovernance` `GetPolicyDeployment` | reports 0 blueprints for policies that blueprints reference | `TestAcceptance_AiGovernanceDeploymentReportsReferencingBlueprints` |
+| `securitycloud` `MoveDevicesToGroupV1` | the 412 description names a `forceUpdateAutomaticGroupAssignment` flag the spec does not declare (routed since 2026-12-09; unrouted at v2580) | `TestAcceptance_SecurityCloudDeviceGroupWritesRouted` |
 | `securitycloud` creates | `href` nulled when the response is gzip-encoded (Go's default), present to curl; use the `id` | `assertCreateHrefEmpty` (every Security Cloud create test) |
 
 **Report upstream, never file it** — hand the evidence to the user. The open
@@ -783,6 +786,7 @@ Layer-by-layer diagnosis of a refusal, per-package findings and the full evidenc
 | `blueprints`, `compliancebenchmarks`, `ddmreport` | as named | **environment** | `ddmreport` still answers under tenant scope and is pinned; the other two refuse a tenant credential. Blueprints have no site or division support — `PATCH` refuses `divisionId`, `POST` silently ignores unknown fields, so a 201 is not evidence and the read-back is the oracle |
 | `securitycloud` | `securitycloud` | tenant (own identifier) **or** environment | 52 ops across six specs |
 | `account` | `licensing`, `partners`, `sso`, `organization` | **organization** | four specs, one package. **US only**. The six `organization` operations (environments, tenants) take their privileges from `config.requiredPrivileges` like the rest of the package: `platform-environments:{read,create,update,delete}`, from the gateway policy (rule dated 2026-09-29). **The published permissions map does not declare that capability**, so `permissionsMapExceptions` carries four entries |
+| `declarativeassets` | `declarative-assets` | **environment** | 7 ops, from the GitOps bundle, privileges `blueprints:{read,create,delete}`. **The spec's `servers` names `/declarative-asset-service`; the gateway mounts `/declarative-assets`** (`listen_path: /api/declarative-assets`) — reported upstream, not followed from `servers`. Routed 2026-12-09 (`GET /v1/assets` 200). |
 | `aigovernance` | `ai/governance/policies` | environment | **All 12 operations are Preview** — GA expected 2027-03-03; treat shapes as less settled than elsewhere. Every method's godoc says so |
 | `audit` | `audit` | environment **only** | reachable with a credential granted `audit:read`. `ListAuditEvents` needs `since` **and** one of `actor`/`audit-source`/`audit-type`/`resource-id`, neither expressed in the signature |
 
