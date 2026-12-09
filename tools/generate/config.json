@@ -11351,6 +11351,47 @@
       ]
     },
     {
+      "file": "testing/declarative-assets-api.yaml",
+      "namespace": "declarative-assets",
+      "package": "declarativeassets",
+      "splitByTag": true,
+      "specFile": "declarative_assets_api.json",
+      "operations": [
+        {
+          "op": "GET /v1/assets",
+          "name": "ListAssets",
+          "pagination": "totalCount",
+          "params": [
+            "name"
+          ]
+        },
+        {
+          "op": "POST /v1/assets",
+          "name": "CreateAsset"
+        },
+        {
+          "op": "GET /v1/assets/{assetId}",
+          "name": "GetAsset"
+        },
+        {
+          "op": "DELETE /v1/assets/{assetId}",
+          "name": "DeleteAsset"
+        },
+        {
+          "op": "POST /v1/asset-payloads",
+          "name": "CreateAssetPayload"
+        },
+        {
+          "op": "DELETE /v1/asset-payloads/{assetPayloadId}",
+          "name": "DeleteAssetPayload"
+        },
+        {
+          "op": "POST /v1/asset-payloads/initiate-hosted-upload",
+          "name": "InitiateHostedUpload"
+        }
+      ]
+    },
+    {
       "file": "testing/ai-governance-api.yaml",
       "namespace": "ai/governance/policies",
       "package": "aigovernance",

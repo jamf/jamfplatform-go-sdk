@@ -25,6 +25,21 @@ gains the path (`scopes.yaml` unchanged). No family added or withdrawn.
   assignment for up to 500 GUIDs, `204`, `412` per-device errors). Whitelisted
   as `SetDevicesGroupAssignmentV1` (`expectedStatus` 204). One new schema,
   `SetDevicesGroupAssignmentRequest`; nothing existing changed.
+- **`declarative-asset-service` now carried (7 ops, package `declarativeassets`).**
+  Held in `knownUnmapped` since v2495 on a probe of the spec's namespace. The
+  gateway mounts it at `/declarative-assets` (`listen_path: /api/declarative-assets`
+  in the prod gateway definition; the authorization policy's rules are written to
+  the same path), not the `/declarative-asset-service` the spec's `servers`
+  names — so that probe was against a path that never existed. Environment
+  credential, repeated, control (blueprints) 200: `GET /v1/assets` 200;
+  `GET /v1/asset-payloads` 403 is correct (the route is POST-only). Whitelisted
+  as `ListAssets` (`totalCount` pagination, `name` filter), `CreateAsset`,
+  `GetAsset`, `DeleteAsset`, `CreateAssetPayload`, `DeleteAssetPayload`,
+  `InitiateHostedUpload`; all seven exercised live and cleaned up (list back to
+  0). Wire: creates answer `{id, href}` (an asset adds `declarationIdentifier`
+  equal to `id`); service errors are `[1017]` asset not found, `[1003]` payload
+  not found, `[1004]` payload still in use (`409`). Report upstream: `servers`
+  names the wrong namespace.
 - **Wire (US environment credential, 2026-12-09; control `ListDeviceGroupsV2` 200, bogus path 403):**
   `PUT /v1/devices/group-assignment` **is routed** — a nonexistent GUID answers
   `412 DEVICE_ASSIGNMENT_NOT_UPDATED`, field `guids`. The v2580 `PUT /v1/devices/group`

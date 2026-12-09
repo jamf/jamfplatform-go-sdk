@@ -5379,3 +5379,14 @@ Identical on all three.
 - Pinned by `TestAcceptance_Classic_AccountPrivilegeSetRefusedForAPIClient`. The
   CRUD and resolver tests for accounts and groups create with `Custom` for this
   reason.
+
+## Declarative Assets (`declarativeassets`, 2026-12-09)
+
+The gateway mounts the API at `/declarative-assets` (`listen_path: /api/declarative-assets`); the spec's `servers` names `/declarative-asset-service`, which answers the plain-text `404 Not Found` of an unmounted namespace. Environment credential, repeated, with a blueprints control at 200:
+
+- `GET /declarative-assets/v1/assets` → `200 {"results":[],"totalCount":0}`. `GET /v1/asset-payloads` → `403 BAD_PERMISSIONS`, correct: the route is POST-only.
+- Creates answer `{id, href}`; an asset adds `declarationIdentifier`, equal to `id`.
+- Service errors carry a numeric code: `404 [1017] Asset not found`, `404 [1003] Asset payload not found`, `409 [1004] Asset payload still in use` (deleting a payload an asset references).
+- **The hosted route works end to end**: `InitiateHostedUpload` issues temporary credentials for bucket `us-east-1-prod-jcds2-file-objects`, path `tmp/{uuid}/`; a plain S3 `PutObject` at `path + fileName` succeeds, and `CreateAssetPayload` with `{fileName, contentType}` registers it. A fresh asset reads `fileStatus: "syncing"`. The credentials are write-only, so the object cannot be deleted by the caller. This route is the Declarative Assets service's own, not the deprecated Pro `InitiateJCDSUploadV1`.
+- Pagination and the list `name` filter are exercised only on a one-row list; `ListAssets` uses `totalCount` pagination on the spec's `page`/`page-size` (max 100) and has not been probed with more than 100 assets.
+

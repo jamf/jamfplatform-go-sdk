@@ -1,0 +1,1036 @@
+{
+  "components": {
+    "parameters": {
+      "AssetId": {
+        "description": "ID of the asset",
+        "in": "path",
+        "name": "assetId",
+        "required": true,
+        "schema": {
+          "example": "65f1c2a4e8b9a40012ab34cd",
+          "type": "string"
+        }
+      },
+      "AssetPayloadId": {
+        "description": "ID of the asset payload",
+        "in": "path",
+        "name": "assetPayloadId",
+        "required": true,
+        "schema": {
+          "example": "65f1c2a4e8b9a40012ab34ce",
+          "type": "string"
+        }
+      },
+      "X-Environment-Id": {
+        "description": "The environment UUID identifier.",
+        "in": "header",
+        "name": "X-Environment-Id",
+        "required": true,
+        "schema": {
+          "example": "e77c1408-10c8-4007-b177-abc9157fbcaa",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        },
+        "description": "Caller lacks the required privilege for this operation"
+      },
+      "InternalServerError": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        },
+        "description": "Unexpected server error"
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        },
+        "description": "Caller is not authenticated"
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "description": "Error response body",
+        "properties": {
+          "errors": {
+            "description": "One or more errors describing why the request failed",
+            "items": {
+              "$ref": "#/components/schemas/ApiErrorItem"
+            },
+            "type": "array"
+          },
+          "httpStatus": {
+            "description": "HTTP status of the response",
+            "example": 400,
+            "format": "int32",
+            "type": "integer"
+          },
+          "traceId": {
+            "description": "Trace ID of the request that produced this error, for troubleshooting. Absent if no trace is active",
+            "example": "3e3819a63ae0f231",
+            "type": "string"
+          }
+        },
+        "required": [
+          "httpStatus",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "ApiErrorItem": {
+        "description": "A single error describing why a request failed",
+        "properties": {
+          "code": {
+            "description": "Error code, as a numeric string, identifying the error condition",
+            "example": "1003",
+            "type": "string"
+          },
+          "description": {
+            "description": "Human-readable description of the error, for troubleshooting",
+            "example": "Asset payload not found",
+            "type": "string"
+          },
+          "field": {
+            "description": "Name of the request field that caused the error. Absent if not a field-level validation error",
+            "example": "name",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID of the object the error pertains to. Absent if not applicable",
+            "example": "65f1c2a4e8b9a40012ab34cd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "description"
+        ],
+        "type": "object"
+      },
+      "Asset": {
+        "description": "An asset backed by a hosted or externally hosted file, referenced from a blueprint declaration",
+        "properties": {
+          "blueprintDeclarationIdentifier": {
+            "description": "Identifier used to reference this asset from a blueprint declaration",
+            "example": "65f1c2a4e8b9a40012ab34cd",
+            "type": "string"
+          },
+          "contentType": {
+            "description": "MIME type of the asset's file content. Null if the asset has no payload",
+            "example": "application/x-pem-file",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Timestamp the asset was created",
+            "example": "2026-05-01T12:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "declarationType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssetDeclarationType"
+              }
+            ],
+            "example": "com.apple.asset.data",
+            "nullable": true
+          },
+          "externalUrl": {
+            "description": "Externally hosted URL of the asset's file content, if the asset's payload is externally hosted",
+            "example": "https://example.com/files/wifi-cert.pem",
+            "nullable": true,
+            "type": "string"
+          },
+          "fileSize": {
+            "description": "Size of the asset's file content, in bytes. Null if the asset has no payload",
+            "example": 2048,
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "fileStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FileStatus"
+              }
+            ],
+            "example": "available",
+            "nullable": true
+          },
+          "id": {
+            "description": "Unique identifier of the asset",
+            "example": "65f1c2a4e8b9a40012ab34cd",
+            "type": "string"
+          },
+          "name": {
+            "description": "Display name of the asset",
+            "example": "Wi-Fi Certificate",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Timestamp the asset was last updated",
+            "example": "2026-05-01T12:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "blueprintDeclarationIdentifier",
+          "name",
+          "contentType",
+          "fileSize",
+          "declarationType",
+          "fileStatus",
+          "createdAt",
+          "updatedAt",
+          "externalUrl"
+        ],
+        "type": "object"
+      },
+      "AssetDeclarationType": {
+        "description": "Apple asset declaration type of an existing asset",
+        "enum": [
+          "com.apple.asset.data",
+          "com.apple.asset.useridentity",
+          "com.apple.asset.credential.identity",
+          "com.apple.asset.credential.certificate",
+          "com.apple.asset.credential.scep",
+          "com.apple.asset.credential.userpassword",
+          "com.apple.asset.credential.acme"
+        ],
+        "example": "com.apple.asset.data",
+        "type": "string"
+      },
+      "AssetPayloadResponse": {
+        "description": "The asset payload created by a successful create-asset-payload request",
+        "properties": {
+          "href": {
+            "description": "URL of the created asset payload",
+            "example": "/v1/asset-payloads/65f1c2a4e8b9a40012ab34ce",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique identifier of the created asset payload",
+            "example": "65f1c2a4e8b9a40012ab34ce",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "href"
+        ],
+        "type": "object"
+      },
+      "AssetsPage": {
+        "description": "A page of assets",
+        "properties": {
+          "results": {
+            "description": "Assets in this page",
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            },
+            "type": "array"
+          },
+          "totalCount": {
+            "description": "Total number of assets matching the filter, across all pages",
+            "example": 42,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "results",
+          "totalCount"
+        ],
+        "type": "object"
+      },
+      "CreateAssetPayloadRequest": {
+        "description": "Content metadata for an asset payload. Provide one of the following: a JCDS-hosted file, or an externally hosted URL.",
+        "minProperties": 1,
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/JcdsAssetPayloadRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ExternalUrlAssetPayloadRequest"
+          }
+        ]
+      },
+      "CreateAssetRequest": {
+        "description": "Request to create an asset backed by a previously created asset payload",
+        "properties": {
+          "assetPayloadId": {
+            "description": "ID of a previously created asset payload",
+            "example": "65f1c2a4e8b9a40012ab34ce",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "name": {
+            "description": "Display name of the asset",
+            "example": "Wi-Fi Certificate",
+            "maxLength": 512,
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SupportedAssetDeclarationType"
+          }
+        },
+        "required": [
+          "assetPayloadId",
+          "type",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateAssetResponse": {
+        "description": "The asset created by a successful create-asset request",
+        "properties": {
+          "declarationIdentifier": {
+            "description": "Identifier used to reference this asset from a blueprint declaration",
+            "example": "65f1c2a4e8b9a40012ab34cd",
+            "type": "string"
+          },
+          "href": {
+            "description": "URL of the created asset",
+            "example": "/v1/assets/65f1c2a4e8b9a40012ab34cd",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique identifier of the created asset",
+            "example": "65f1c2a4e8b9a40012ab34cd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "declarationIdentifier",
+          "href"
+        ],
+        "type": "object"
+      },
+      "ExternalUrlAssetPayloadRequest": {
+        "description": "Content metadata for a file hosted outside of JCDS, at a tenant-authored URL",
+        "properties": {
+          "checksum": {
+            "description": "64-character hex-encoded SHA-256 digest of the file content",
+            "example": "43779da2f209e92a4bf0302e345e27f2f96d9c708e76e3c02cfd0b355c22741b",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "type": "string"
+          },
+          "externalContentType": {
+            "description": "MIME type of the externally hosted file",
+            "example": "application/x-pem-file",
+            "maxLength": 256,
+            "type": "string"
+          },
+          "externalFileName": {
+            "description": "Optional display file name",
+            "example": "wifi-cert.pem",
+            "maxLength": 512,
+            "type": "string"
+          },
+          "externalUrl": {
+            "description": "Externally hosted URL of the file content",
+            "example": "https://example.com/files/wifi-cert.pem",
+            "maxLength": 2048,
+            "pattern": "^https://.+",
+            "type": "string"
+          },
+          "fileSize": {
+            "description": "Optional file size in bytes",
+            "example": 2048,
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "externalUrl",
+          "externalContentType",
+          "checksum"
+        ],
+        "type": "object"
+      },
+      "FileStatus": {
+        "description": "Sync status of the asset's underlying file",
+        "enum": [
+          "syncing",
+          "available",
+          "missing"
+        ],
+        "example": "available",
+        "type": "string"
+      },
+      "HostedUploadCredentials": {
+        "description": "Temporary credentials for an S3-compatible upload to JCDS. Use them to upload the file directly to `bucketName` at `path` with an S3 SDK, then call `POST /v1/asset-payloads` with the uploaded file's name and content type to register it as an asset payload.",
+        "properties": {
+          "accessKeyId": {
+            "description": "Temporary S3 access key ID",
+            "example": "ASIAEXAMPLE123456789",
+            "type": "string"
+          },
+          "bucketName": {
+            "description": "Name of the S3 bucket to upload to",
+            "example": "jcds-uploads-use1",
+            "type": "string"
+          },
+          "expiration": {
+            "description": "Timestamp at which these credentials expire",
+            "example": "2026-05-01T13:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "path": {
+            "description": "Key prefix within the bucket to upload the file to",
+            "example": "tenants/8b8feee3-5a60-4577-8cc1-4b3cd6cc96c1/uploads/",
+            "type": "string"
+          },
+          "region": {
+            "description": "AWS region of the upload bucket",
+            "example": "us-east-1",
+            "type": "string"
+          },
+          "secretAccessKey": {
+            "description": "Temporary S3 secret access key",
+            "example": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+            "format": "password",
+            "type": "string"
+          },
+          "sessionToken": {
+            "description": "Temporary S3 session token",
+            "example": "FQoGZXIvYXdzEXAMPLETOKEN",
+            "format": "password",
+            "type": "string"
+          },
+          "uuid": {
+            "description": "Unique identifier of this upload",
+            "example": "65f1c2a4-e8b9-4001-2ab3-4cd000000000",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessKeyId",
+          "expiration",
+          "secretAccessKey",
+          "sessionToken",
+          "region",
+          "bucketName",
+          "path",
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "JcdsAssetPayloadRequest": {
+        "description": "Content metadata for a file previously uploaded to JCDS via `POST /v1/asset-payloads/initiate-hosted-upload`",
+        "properties": {
+          "contentType": {
+            "description": "MIME type of the uploaded file",
+            "example": "application/x-pem-file",
+            "maxLength": 256,
+            "type": "string"
+          },
+          "fileName": {
+            "description": "Name of the file uploaded to JCDS",
+            "example": "wifi-cert.pem",
+            "maxLength": 512,
+            "type": "string"
+          },
+          "hasVariables": {
+            "description": "Whether the file content contains variables to substitute at download time",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType"
+        ],
+        "type": "object"
+      },
+      "SupportedAssetDeclarationType": {
+        "description": "Apple asset declaration type accepted when creating an asset. Only `com.apple.asset.data` is currently supported",
+        "enum": [
+          "com.apple.asset.data"
+        ],
+        "example": "com.apple.asset.data",
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "oauth2": {
+        "description": "Obtain an access token by calling the API Gateway's token endpoint using the OAuth2 client-credentials flow.",
+        "flows": {
+          "clientCredentials": {
+            "scopes": {
+              "blueprints:create": "",
+              "blueprints:delete": "",
+              "blueprints:read": ""
+            },
+            "tokenUrl": "https://{region}.api.jamfcloud.com/auth/token"
+          }
+        },
+        "type": "oauth2"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "name": "Jamf Developer",
+      "url": "https://developer.jamf.com"
+    },
+    "description": "Declarative asset service manages the lifecycle of Jamf-hosted asset declarations for device management. Use it to create assets backed by a hosted or externally hosted file and assign them to devices via blueprints.",
+    "termsOfService": "https://www.jamf.com/developer-resources/api-license-agreement/",
+    "title": "Declarative Assets",
+    "version": "v0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/asset-payloads": {
+      "post": {
+        "description": "Register the content metadata for an asset, either a JCDS-hosted file or an externally hosted URL\n\n**Required Permissions:** `blueprints:create`",
+        "operationId": "createAssetPayload",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssetPayloadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetPayloadResponse"
+                }
+              }
+            },
+            "description": "Asset payload was successfully created",
+            "headers": {
+              "Location": {
+                "description": "URL of the created asset payload",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request body is invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Asset payload already exists"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:create"
+            ]
+          }
+        ],
+        "summary": "Create an asset payload",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-required-privileges": [
+          "blueprints:create"
+        ]
+      }
+    },
+    "/v1/asset-payloads/initiate-hosted-upload": {
+      "post": {
+        "description": "Obtain temporary credentials for uploading a file to JCDS. Call this before creating a JCDS-hosted asset payload\n\n**Required Permissions:** `blueprints:create`",
+        "operationId": "initiateHostedUpload",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedUploadCredentials"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Tenant is pending deletion"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:create"
+            ]
+          }
+        ],
+        "summary": "Initiate a hosted upload",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-action": true,
+        "x-required-privileges": [
+          "blueprints:create"
+        ]
+      }
+    },
+    "/v1/asset-payloads/{assetPayloadId}": {
+      "delete": {
+        "description": "Delete an asset payload by ID. Fails if the payload is still referenced by an asset\n\n**Required Permissions:** `blueprints:delete`",
+        "operationId": "deleteAssetPayload",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Asset payload was successfully deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Asset payload not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Asset payload is still referenced by an asset"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:delete"
+            ]
+          }
+        ],
+        "summary": "Delete an asset payload",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-required-privileges": [
+          "blueprints:delete"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AssetPayloadId"
+        }
+      ]
+    },
+    "/v1/assets": {
+      "get": {
+        "description": "Get a paged list of assets within the caller's tenant and division, as resolved from the authenticated session\n\n**Required Permissions:** `blueprints:read`",
+        "operationId": "getAssets",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          },
+          {
+            "description": "Filter results to assets whose name exactly matches this value",
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "example": "Wi-Fi Certificate",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Zero-based page index",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 0,
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The size of the page to be returned",
+            "in": "query",
+            "name": "page-size",
+            "schema": {
+              "default": 100,
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetsPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid page or size parameter"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:read"
+            ]
+          }
+        ],
+        "summary": "List assets",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-required-privileges": [
+          "blueprints:read"
+        ]
+      },
+      "post": {
+        "description": "Create a new asset backed by a previously created asset payload\n\n**Required Permissions:** `blueprints:create`",
+        "operationId": "createAsset",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAssetResponse"
+                }
+              }
+            },
+            "description": "Asset was successfully created",
+            "headers": {
+              "Location": {
+                "description": "URL of the created asset",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Request body is invalid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:create"
+            ]
+          }
+        ],
+        "summary": "Create an asset",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-required-privileges": [
+          "blueprints:create"
+        ]
+      }
+    },
+    "/v1/assets/{assetId}": {
+      "delete": {
+        "description": "Delete an asset by ID\n\n**Required Permissions:** `blueprints:delete`",
+        "operationId": "deleteAsset",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Asset was successfully deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Asset not found"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:delete"
+            ]
+          }
+        ],
+        "summary": "Delete an asset",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-required-privileges": [
+          "blueprints:delete"
+        ]
+      },
+      "get": {
+        "description": "Get a single asset by ID\n\n**Required Permissions:** `blueprints:read`",
+        "operationId": "getAssetById",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-Environment-Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Asset not found"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "blueprints:read"
+            ]
+          }
+        ],
+        "summary": "Get an asset",
+        "tags": [
+          "declarative-asset-service"
+        ],
+        "x-required-privileges": [
+          "blueprints:read"
+        ]
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AssetId"
+        }
+      ]
+    }
+  },
+  "security": [
+    {
+      "oauth2": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Jamf Beta API Gateway - prod",
+      "url": "https://{region}.api.jamfcloud.com/declarative-asset-service",
+      "variables": {
+        "region": {
+          "default": "us",
+          "description": "Geographic deployment region",
+          "enum": [
+            "us",
+            "eu",
+            "apac"
+          ]
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "description": "Asset and asset payload management for Jamf declarative device management",
+      "name": "declarative-asset-service"
+    }
+  ],
+  "x-scope-types": [
+    "environment"
+  ]
+}

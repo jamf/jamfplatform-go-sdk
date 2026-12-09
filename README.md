@@ -227,6 +227,7 @@ Each API family lives in its own sub-package under `jamfplatform/`. Construct a 
 | `jamfplatform/securitycloud` | Jamf Security Cloud — DNS, ZTNA, content categories, device groups, activation profiles, UEM Connect. 54 operations across six specs; Security Cloud is a separate product with its own tenant identifier, so it needs a Security Cloud credential and its own `WithTenantID` value (an environment-scoped credential also reaches it) |
 | `jamfplatform/account` | Jamf Account — licensing, partners, SSO. **Organization-scoped**: pass no scope option and let the gateway resolve the organization from the token. **US gateway only** |
 | `jamfplatform/aigovernance` | AI Governance policies and tools. Environment-scoped |
+| `jamfplatform/declarativeassets` | Declarative Assets (Preview-era blueprint asset payloads): assets, external-URL and hosted payloads. Environment-scoped; mounted at `/declarative-assets` |
 | `jamfplatform/audit` | Platform audit events (read-only). Environment-scoped, and **not usable yet**: the gateway refuses every call, because these routes need an `audit:read` grant that is not currently issued to external credentials |
 
 All list methods handle pagination automatically. Pro's versioned endpoints emit version-suffixed Go methods (`ListBuildingsV1`, `GetCheckInSettingsV3`) so consumers pin to a specific API version. Exact method lists are generated from the OpenAPI specs under `testing/` — see the published specs in [`api/`](api/) for the current surface.
