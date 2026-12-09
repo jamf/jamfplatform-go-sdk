@@ -2529,8 +2529,10 @@ yet.
 with `repeatFrequency`, `weekDays` and `endDate`; `monthly` with `monthDays`;
 several windows on one app; `timeZone`.
 
-**Server validation** (field checks run before business rules, and
-`scope.deviceGroups` is checked before any component):
+**Server validation** (field checks run before business rules; `scope` must be
+present and `scope.deviceGroups` non-empty, else `400 NotNull` / `NotEmpty`
+before any component is looked at, but a device group's *existence* is not
+checked at create):
 
 | input | answer |
 |---|---|
@@ -2576,8 +2578,10 @@ request that also carries an id no catalogue holds therefore can never be create
 yet still reports on every other id, up to the component's 40-app limit. The sweep
 above was ten such requests (one sentinel plus 39 titles each), all `400`, nothing
 stored, the blueprint list unchanged. The acceptance test uses the same form. The
-scope group is still resolved before components, so the request needs a real
-device group; an empty static group keeps even a successful create inert.
+request still needs a non-empty `scope.deviceGroups` and a non-blank `name`
+(each refused first, `400` `NotEmpty` / `NotBlank`), but the group need not
+exist: a zero-UUID group with a valid app answers `201` (probed 2026-12-09, deleted).
+So the sentinel, not the group, is what guarantees nothing is stored.
 
 
 ## Jamf Security Cloud (`securitycloud`)
