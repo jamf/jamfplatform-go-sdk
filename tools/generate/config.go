@@ -45,6 +45,18 @@ type SpecDef struct {
 	// same name). Outer key: old schema name. Value: new schema name.
 	SchemaRenames map[string]string `json:"schemaRenames,omitempty"`
 
+	// Overlays carry a spec change that is published upstream but not yet in a
+	// GitOps bundle, so it can ship in an ordinary release and retire itself
+	// when the bundle catches up. Each names a structured file under
+	// tools/generate (schemas to create, unions to extend) applied in memory on
+	// both the testing/ path and the api/ fallback, ahead of every other pass,
+	// and never written to testing/ or api/. Generation fails when the spec
+	// already declares what an overlay creates or extends with, or no longer
+	// declares what it extends — that failure is the notification to delete it.
+	// Provenance here is neutral by rule (the sources are not public): name,
+	// date added, removal condition. See docs/STYLE.md#spec-overlays.
+	Overlays []OverlayDef `json:"overlays,omitempty"`
+
 	// SchemaCreations adds whole named component schemas the spec no longer
 	// declares but the server still returns. Key: schema name. Value: raw JSON
 	// for an OpenAPI 3 Schema object, which may `$ref` other created schemas.
@@ -611,6 +623,16 @@ func validateConfig(cfg Config) error {
 		}
 		if spec.TypesOnly && len(spec.Operations) > 0 {
 			return fmt.Errorf("spec %q: typesOnly specs must not declare operations", spec.File)
+		}
+		seenOverlays := make(map[string]bool, len(spec.Overlays))
+		for _, o := range spec.Overlays {
+			if o.Name == "" || o.File == "" || o.Added == "" || o.RemoveWhen == "" {
+				return fmt.Errorf("spec %q: overlay %+v needs name, file, added and removeWhen", spec.File, o)
+			}
+			if seenOverlays[o.Name] {
+				return fmt.Errorf("spec %q: duplicate overlay %q", spec.File, o.Name)
+			}
+			seenOverlays[o.Name] = true
 		}
 		excluded := make(map[string]bool, len(spec.ExcludePaths))
 		for _, p := range spec.ExcludePaths {

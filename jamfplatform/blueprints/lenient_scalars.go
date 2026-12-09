@@ -1132,6 +1132,111 @@ func (s *IntelligenceSettingsDeclarationPayload) UnmarshalJSON(data []byte) erro
 	return nil
 }
 
+// lenientScalarsJamfAppCatalogApp names the scalars JamfAppCatalogApp declares, for its UnmarshalJSON.
+// It declares none of its own: the decoder exists to name the field a
+// child decoder failed on.
+var lenientScalarsJamfAppCatalogApp = map[string]jsonScalarKind{}
+
+// UnmarshalJSON decodes s, accepting a JSON string for any number or boolean
+// it declares, because the store this schema comes from serves back the
+// scalar encoding its writer used. A failure names the field it came from.
+//
+// Marshalling is unaffected, so writing s back sends the bare number or
+// boolean the spec declares rather than the encoding it was read as.
+func (s *JamfAppCatalogApp) UnmarshalJSON(data []byte) error {
+	type lenient JamfAppCatalogApp
+	var v lenient
+	if err := unmarshalLenient(data, &v, lenientScalarsJamfAppCatalogApp, "JamfAppCatalogApp"); err != nil {
+		return err
+	}
+	*s = JamfAppCatalogApp(v)
+	return nil
+}
+
+// lenientScalarsJamfAppCatalogComponent names the scalars JamfAppCatalogComponent declares, for its UnmarshalJSON.
+// It declares none of its own: the decoder exists to name the field a
+// child decoder failed on.
+var lenientScalarsJamfAppCatalogComponent = map[string]jsonScalarKind{}
+
+// UnmarshalJSON decodes s, accepting a JSON string for any number or boolean
+// it declares, because the store this schema comes from serves back the
+// scalar encoding its writer used. A failure names the field it came from.
+//
+// Marshalling is unaffected, so writing s back sends the bare number or
+// boolean the spec declares rather than the encoding it was read as.
+func (s *JamfAppCatalogComponent) UnmarshalJSON(data []byte) error {
+	type lenient JamfAppCatalogComponent
+	var v lenient
+	if err := unmarshalLenient(data, &v, lenientScalarsJamfAppCatalogComponent, "JamfAppCatalogComponent"); err != nil {
+		return err
+	}
+	*s = JamfAppCatalogComponent(v)
+	return nil
+}
+
+// lenientScalarsJamfAppCatalogConfiguration names the scalars JamfAppCatalogConfiguration declares, for its UnmarshalJSON.
+// It declares none of its own: the decoder exists to name the field a
+// child decoder failed on.
+var lenientScalarsJamfAppCatalogConfiguration = map[string]jsonScalarKind{}
+
+// UnmarshalJSON decodes s, accepting a JSON string for any number or boolean
+// it declares, because the store this schema comes from serves back the
+// scalar encoding its writer used. A failure names the field it came from.
+//
+// Marshalling is unaffected, so writing s back sends the bare number or
+// boolean the spec declares rather than the encoding it was read as.
+func (s *JamfAppCatalogConfiguration) UnmarshalJSON(data []byte) error {
+	type lenient JamfAppCatalogConfiguration
+	var v lenient
+	if err := unmarshalLenient(data, &v, lenientScalarsJamfAppCatalogConfiguration, "JamfAppCatalogConfiguration"); err != nil {
+		return err
+	}
+	*s = JamfAppCatalogConfiguration(v)
+	return nil
+}
+
+// lenientScalarsJamfAppCatalogDeploymentConfiguration names the scalars JamfAppCatalogDeploymentConfiguration declares, for its UnmarshalJSON.
+// It declares none of its own: the decoder exists to name the field a
+// child decoder failed on.
+var lenientScalarsJamfAppCatalogDeploymentConfiguration = map[string]jsonScalarKind{}
+
+// UnmarshalJSON decodes s, accepting a JSON string for any number or boolean
+// it declares, because the store this schema comes from serves back the
+// scalar encoding its writer used. A failure names the field it came from.
+//
+// Marshalling is unaffected, so writing s back sends the bare number or
+// boolean the spec declares rather than the encoding it was read as.
+func (s *JamfAppCatalogDeploymentConfiguration) UnmarshalJSON(data []byte) error {
+	type lenient JamfAppCatalogDeploymentConfiguration
+	var v lenient
+	if err := unmarshalLenient(data, &v, lenientScalarsJamfAppCatalogDeploymentConfiguration, "JamfAppCatalogDeploymentConfiguration"); err != nil {
+		return err
+	}
+	*s = JamfAppCatalogDeploymentConfiguration(v)
+	return nil
+}
+
+// lenientScalarsJamfAppCatalogScheduleWindow names the scalars JamfAppCatalogScheduleWindow declares, for its UnmarshalJSON.
+var lenientScalarsJamfAppCatalogScheduleWindow = map[string]jsonScalarKind{
+	"repeatFrequency": jsonScalarNumber,
+}
+
+// UnmarshalJSON decodes s, accepting a JSON string for any number or boolean
+// it declares, because the store this schema comes from serves back the
+// scalar encoding its writer used. A failure names the field it came from.
+//
+// Marshalling is unaffected, so writing s back sends the bare number or
+// boolean the spec declares rather than the encoding it was read as.
+func (s *JamfAppCatalogScheduleWindow) UnmarshalJSON(data []byte) error {
+	type lenient JamfAppCatalogScheduleWindow
+	var v lenient
+	if err := unmarshalLenient(data, &v, lenientScalarsJamfAppCatalogScheduleWindow, "JamfAppCatalogScheduleWindow"); err != nil {
+		return err
+	}
+	*s = JamfAppCatalogScheduleWindow(v)
+	return nil
+}
+
 // lenientScalarsKeyboardSettingsDeclaration names the scalars KeyboardSettingsDeclaration declares, for its UnmarshalJSON.
 // It declares none of its own: the decoder exists to name the field a
 // child decoder failed on.

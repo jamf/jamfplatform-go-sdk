@@ -828,6 +828,70 @@ func IntelligenceSettingsDeclarationTypeValues() []IntelligenceSettingsDeclarati
 	}
 }
 
+// JamfAppCatalogScheduleWindowRepeat is the set of values accepted by JamfAppCatalogScheduleWindow.Repeat.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogScheduleWindowRepeat = string
+
+// JamfAppCatalogScheduleWindowRepeat values accepted by the Jamf API. The alias above is a string, so
+// these constants pass to any parameter or field declared as a plain string.
+const (
+	JamfAppCatalogScheduleWindowRepeatDaily   JamfAppCatalogScheduleWindowRepeat = "daily"
+	JamfAppCatalogScheduleWindowRepeatWeekly  JamfAppCatalogScheduleWindowRepeat = "weekly"
+	JamfAppCatalogScheduleWindowRepeatMonthly JamfAppCatalogScheduleWindowRepeat = "monthly"
+)
+
+// JamfAppCatalogScheduleWindowRepeatValues returns every value the Jamf API accepts for JamfAppCatalogScheduleWindowRepeat,
+// in the order the spec declares them. Returns a fresh slice per call, so no
+// caller can corrupt the set for the rest of the process — which a package
+// level var would allow. Suits attribute validation (Terraform's
+// stringvalidator.OneOf, say) and anything that needs to enumerate the set
+// rather than name one member.
+func JamfAppCatalogScheduleWindowRepeatValues() []JamfAppCatalogScheduleWindowRepeat {
+	return []JamfAppCatalogScheduleWindowRepeat{
+		JamfAppCatalogScheduleWindowRepeatDaily,
+		JamfAppCatalogScheduleWindowRepeatWeekly,
+		JamfAppCatalogScheduleWindowRepeatMonthly,
+	}
+}
+
+// JamfAppCatalogScheduleWindowWeekDays is the set of values accepted by JamfAppCatalogScheduleWindow.WeekDays.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogScheduleWindowWeekDays = string
+
+// JamfAppCatalogScheduleWindowWeekDays values accepted by the Jamf API. The alias above is a string, so
+// these constants pass to any parameter or field declared as a plain string.
+const (
+	JamfAppCatalogScheduleWindowWeekDaysMonday    JamfAppCatalogScheduleWindowWeekDays = "monday"
+	JamfAppCatalogScheduleWindowWeekDaysTuesday   JamfAppCatalogScheduleWindowWeekDays = "tuesday"
+	JamfAppCatalogScheduleWindowWeekDaysWednesday JamfAppCatalogScheduleWindowWeekDays = "wednesday"
+	JamfAppCatalogScheduleWindowWeekDaysThursday  JamfAppCatalogScheduleWindowWeekDays = "thursday"
+	JamfAppCatalogScheduleWindowWeekDaysFriday    JamfAppCatalogScheduleWindowWeekDays = "friday"
+	JamfAppCatalogScheduleWindowWeekDaysSaturday  JamfAppCatalogScheduleWindowWeekDays = "saturday"
+	JamfAppCatalogScheduleWindowWeekDaysSunday    JamfAppCatalogScheduleWindowWeekDays = "sunday"
+)
+
+// JamfAppCatalogScheduleWindowWeekDaysValues returns every value the Jamf API accepts for JamfAppCatalogScheduleWindowWeekDays,
+// in the order the spec declares them. Returns a fresh slice per call, so no
+// caller can corrupt the set for the rest of the process — which a package
+// level var would allow. Suits attribute validation (Terraform's
+// stringvalidator.OneOf, say) and anything that needs to enumerate the set
+// rather than name one member.
+func JamfAppCatalogScheduleWindowWeekDaysValues() []JamfAppCatalogScheduleWindowWeekDays {
+	return []JamfAppCatalogScheduleWindowWeekDays{
+		JamfAppCatalogScheduleWindowWeekDaysMonday,
+		JamfAppCatalogScheduleWindowWeekDaysTuesday,
+		JamfAppCatalogScheduleWindowWeekDaysWednesday,
+		JamfAppCatalogScheduleWindowWeekDaysThursday,
+		JamfAppCatalogScheduleWindowWeekDaysFriday,
+		JamfAppCatalogScheduleWindowWeekDaysSaturday,
+		JamfAppCatalogScheduleWindowWeekDaysSunday,
+	}
+}
+
 // KeyboardSettingsDeclarationKind is the set of values accepted by KeyboardSettingsDeclaration.Kind.
 type KeyboardSettingsDeclarationKind = string
 

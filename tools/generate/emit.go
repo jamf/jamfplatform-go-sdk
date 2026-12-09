@@ -289,6 +289,10 @@ func processSpec(root string, cfg Config, spec SpecDef, specPath string, usedFal
 	// pointer-sharing between a read schema and its *_post sibling must be
 	// re-established in this process for hoistInlineObjects' dedup to work,
 	// and unlike the others it's provably safe to re-run (see its doc comment).
+	overlaid, err := applyOverlays(doc, root, spec)
+	if err != nil {
+		return fmt.Errorf("%s: %w", spec.File, err)
+	}
 	if !usedFallback {
 		applySchemaCreations(doc, spec.SchemaCreations)
 		applySchemaRenames(doc, spec.SchemaRenames)
@@ -335,6 +339,9 @@ func processSpec(root string, cfg Config, spec SpecDef, specPath string, usedFal
 	currentEmitNullForOptional = nil
 	currentFieldOrder = nil
 	if err := applyDocNotes(types, spec.DocNotes); err != nil {
+		return fmt.Errorf("%s: %w", spec.File, err)
+	}
+	if err := applyOverlayNotes(types, overlaid); err != nil {
 		return fmt.Errorf("%s: %w", spec.File, err)
 	}
 	if err := applyPrivilegeAlternatives(methods, spec.PrivilegeAlternatives); err != nil {
@@ -463,6 +470,10 @@ func processPackage(root string, cfg Config, pkgName string, specs []loadedSpec)
 
 	for _, ls := range specs {
 		doc, err := loadSpec(ls.specPath, allowedOpsSet(ls.spec))
+		var overlaid map[string]string
+		if err == nil {
+			overlaid, err = applyOverlays(doc, root, ls.spec)
+		}
 		if err == nil {
 			// See the comment in processSpec: fallback (api/*.json) sources
 			// already have these five passes baked in by publishSpecs, so
@@ -523,6 +534,9 @@ func processPackage(root string, cfg Config, pkgName string, specs []loadedSpec)
 		currentEmitNullForOptional = nil
 		currentFieldOrder = nil
 		if err := applyDocNotes(types, spec.DocNotes); err != nil {
+			return fmt.Errorf("%s: %w", spec.File, err)
+		}
+		if err := applyOverlayNotes(types, overlaid); err != nil {
 			return fmt.Errorf("%s: %w", spec.File, err)
 		}
 		// Seeded from the doc after every schema pass, so a hoisted inline
@@ -674,6 +688,10 @@ func processPackageTypesOnly(root string, cfg Config, pkgDir, goPkgName string, 
 		if err != nil {
 			return fmt.Errorf("loading %s: %w", ls.spec.File, err)
 		}
+		overlaid, err := applyOverlays(doc, root, ls.spec)
+		if err != nil {
+			return fmt.Errorf("%s: %w", ls.spec.File, err)
+		}
 		applySchemaCreations(doc, ls.spec.SchemaCreations)
 		applySchemaRenames(doc, ls.spec.SchemaRenames)
 		applySchemaAdditions(doc, ls.spec.SchemaAdditions)
@@ -711,6 +729,9 @@ func processPackageTypesOnly(root string, cfg Config, pkgDir, goPkgName string, 
 		currentEmitNullForOptional = nil
 		currentFieldOrder = nil
 		if err := applyDocNotes(types, ls.spec.DocNotes); err != nil {
+			return fmt.Errorf("%s: %w", ls.spec.File, err)
+		}
+		if err := applyOverlayNotes(types, overlaid); err != nil {
 			return fmt.Errorf("%s: %w", ls.spec.File, err)
 		}
 		seeds, err := lenientScalarSeeds(doc, ls.spec.LenientScalarRoots)

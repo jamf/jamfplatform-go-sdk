@@ -2517,6 +2517,113 @@ environment or global is not established from one environment. Every probe
 blueprint that was created was deleted, and a re-list of the probe prefix
 came back empty. Report upstream.
 
+### `com.jamf.alme` (Jamf App Catalog) is live ahead of the bundle (2026-12-09)
+
+Probed under environment scope on `eu`, a static device group with no members as
+the scope so nothing deploys, and `ListBlueprintComponents` at 200 as the control in
+the same invocation. The component is carried by the `jamf-app-catalog` spec
+overlay (see [STYLE.md](STYLE.md#spec-overlays)); the bundle does not declare it
+yet.
+
+**Round-trip.** Create and read agree on every schedule form: `daily`; `weekly`
+with `repeatFrequency`, `weekDays` and `endDate`; `monthly` with `monthDays`;
+several windows on one app; `timeZone`.
+
+**Server validation** (field checks run before business rules; `scope` must be
+present and `scope.deviceGroups` non-empty, else `400 NotNull` / `NotEmpty`
+before any component is looked at, but a device group's *existence* is not
+checked at create):
+
+| input | answer |
+|---|---|
+| `weekly` without `weekDays` or `repeatFrequency` | `400 FIELD_IS_REQUIRED` |
+| `monthly` without `monthDays` | `400` |
+| the same `appId` twice in one component | `400 ITEM_ALREADY_EXISTS` |
+| an `appId` the catalogue does not hold | `400 NOT_FOUND` |
+
+**Where the wire disagrees with the overlay's schema** (the overlay follows the
+source; the cost is recorded here):
+
+- `apps: []` is accepted (`201`) against `minItems: 1`.
+- The schema's example `appId` `"0F3"` does not exist (`NOT_FOUND`).
+- `schedule: null` reads back as `{}` through the SDK.
+
+**The App Catalog is a subset of the App Installers titles**
+(`GET /pro/v1/app-installers/titles`): 189 of the 377 titles on `eu` are catalogue
+apps, 188 answer `NOT_FOUND` (swept 2026-12-09). Not every installer title is a
+catalogue app: `027` and `029` are absent, while `0BC` (Chrome), `0C9` (Slack),
+`0F9` (Zoom), `0B3` (Firefox) and `5E3` (Teams) are valid.
+
+**Nothing on a title says which.** The list row (`id`, `bundleId`, `titleName`,
+`publisher`, `iconUrl`, `version`, `installationPathShared`) and the detail read
+(`sizeInBytes`, `minimumOsVersion`, `architecture`, `mediaSourceType`,
+`originalMediaSources`, `packageSigningIdentity`, `launchDaemonIncluded`,
+`notificationAvailable`, `suppressAutoUpdate`, `availabilityDate`, …) carry the
+same keys for a member and a non-member, and a 60-title stratified sample (30 each)
+found no field that separates them: `mediaSourceType`, `architecture`, `language`
+and the notification and daemon flags are evenly split or constant. Only two
+weak tendencies appeared, neither usable as a test: every sampled member has
+`availabilityDate` from 2026-09 onward (so an older date reads as absent, but half
+of the newer ones are absent too), and all eight `installationPathShared: true`
+titles are absent. Membership is per publisher too, not per vendor — 23 of 218
+publishers are mixed (Adobe: 4 present, 54 absent; Microsoft: 16 and 3). The
+component's own record (`GET /blueprint-components/com.jamf.alme`) carries only
+`meta.supportedOs: {}`, and there is no catalogue list endpoint.
+
+**A membership check that stores nothing exists: one create that cannot succeed.**
+`POST /blueprints/v1/blueprints` validates every `apps[n].appId` and answers one
+`400` listing a `NOT_FOUND` per unknown index
+(`steps[0].components[0].configuration.apps[n].appId`), not just the first. A
+request that also carries an id no catalogue holds therefore can never be created,
+yet still reports on every other id, up to the component's 40-app limit. The sweep
+above was ten such requests (one sentinel plus 39 titles each), all `400`, nothing
+stored, the blueprint list unchanged. The acceptance test uses the same form. The
+request still needs a non-empty `scope.deviceGroups` and a non-blank `name`
+(each refused first, `400` `NotEmpty` / `NotBlank`), but the group need not
+exist: a zero-UUID group with a valid app answers `201` (probed 2026-12-09, deleted).
+So the sentinel, not the group, is what guarantees nothing is stored.
+
+**For a consumer (the Terraform provider), from the above.**
+
+- **Where `appId` comes from.** Users will take it from the App Installers titles
+  data source, or the provider will resolve a title *name* to an id. Either way the
+  id is an App Installers id, which is a superset of the catalogue: about half of
+  the titles on `eu` are refused. A resolver cannot make a title valid; it can only
+  find the id.
+- **Name resolution is safe enough, bundle id is not.** In the 377 titles on `eu`,
+  `titleName` is unique except for one pair (`ExpressVPN`, two ids, both absent from
+  the catalogue); `bundleId` repeats across 19 groups of titles. Resolve on
+  `titleName` (case-insensitive) and fail on an ambiguous match, as the SDK's
+  `Resolve…ByName` methods do; never on `bundleId`.
+- **Validate at plan time, by default, only when the plan will write.** Decided
+  2026-12-09. Run the probe below from the resource's plan modification when the
+  planned action is a **create or an update**, and **never** for a no-change plan, a
+  destroy, a refresh, a read or an import: those do not send the alme config, so a
+  probe there is a request for nothing and a title that has since left the
+  catalogue must not fail a plan that changes nothing. In framework terms: skip when
+  the plan is null (destroy) or equal to the state (no change); on update skip when
+  no alme component differs. Skip too when any `appId` is still unknown at plan time
+  (a name resolved from a data source that has not been read yet), and leave that
+  to the create. Offer a provider-level switch to turn it off, since it costs one
+  extra `POST` per planned resource.
+- **Confirmed absence is an error; an unusable probe is not.** The server's
+  `NOT_FOUND` for an `appId` is what the create would answer, so report it as an
+  error on that app's attribute — not stale in any way that matters, since a title
+  that leaves the catalogue before apply fails there instead. Say it is not in the
+  Jamf App Catalog even though App Installers lists it. A probe that cannot be read
+  (sentinel missing from the errors, a non-400, a transport error) is a warning at
+  most: fall through to the create, which stays the authority and reports the same
+  per-index errors. Resolve names before the probe so indexes map back to
+  attributes.
+- **Probe with a sentinel.** Send a create that cannot succeed: a non-blank `name`,
+  any non-empty `scope.deviceGroups` (the group need not exist), and the apps to
+  check followed by an id no catalogue holds, e.g. `ZZZ-NOT-A-TITLE`, **last**.
+  Require the sentinel in the error list; if it is missing the server stopped at
+  the first error and every id after it is unchecked, so treat the probe as
+  unusable rather than as "all available". At most 40 apps per request, the
+  component's own limit. Never drop the sentinel: a valid list with a fake group is
+  created.
+
 ## Jamf Security Cloud (`securitycloud`)
 
 ### URL shape

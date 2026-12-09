@@ -135,6 +135,7 @@ deliberately kept three of them for exactly that reason.
 | `format` | 1 | `json` (default) or `xml`. Drives struct tags and the transport codec |
 | `propertyRemovals` | 1 | schema → list of dotted paths to delete. **Panics on a missing path** — a declared removal that can't be walked is a typo. Targets inline objects only: a path resolving through a shared `$ref` affects every schema referencing it. Takes the property's `required` entry with it, so a removal cannot publish a schema requiring a property it does not declare. **Its panic is the wrong self-expiry for a property the *server* rejects** — it fires when the spec drops the path, not when the server catches up, so pair such an entry with an acceptance test that pins the refusal (`AccountPreferencesV6.showDirectoryGroupUuidColumn` is the worked example) |
 | `schemaCreations` | 2 | schema name → raw OpenAPI 3 Schema, for a component upstream **dropped** but the server still returns. Applied before every other pass, so it is indistinguishable from a spec-declared schema downstream. **Panics if the name already exists.** Also the tool for a response the spec declares in the wrong shape: create the wire shape under a *new* name (`mobile_device_command_issued`, `mobile_device_commands_listed`), and point `responseType` at it. The declared schema is **not** pruned: the override is generator-only, `api/` keeps the spec's `$ref`, so its type stays emitted and unused — give it a `docNotes` line naming the replacement (`MobileDeviceCommandsItem`). That use **never self-expires by name** — the name will not reappear — so pair it with a `schemaPatchesRequireAbsent` path on the declared schema that resolves only once the spec declares the wire shape (`mobile_device_commands.mobile_device_command.uuid`; for computer commands `computer_commands.apns_result_status` and `computer_command.status`). `walkPropertyPath` steps through array items, so the path must name a field the wire shape adds, not an array-versus-object change. A response the spec declares no body for (`mobile_device_command_issued`, the 201 create) has nothing to guard, nor does one declared as an object where the wire answers a list (`GetComputerCommandByName`), since a path cannot express the change; the post-ingest `responseType` diff is the only check. The acceptance test that pins the wire shape catches the *server* moving, never the spec |
+| `overlays` | 1 | named, dated entries pointing at a structured file under `tools/generate/overlays/`, each carrying a spec change that is published upstream but **not yet in a GitOps bundle** — schemas to create, plus variants to add to a union the bundle already has. Applied in memory on both the `testing/` path and the `api/` fallback, ahead of every other pass; never written to `testing/` or `api/*.json`. **Fails generation the day the bundle carries any of it**, which is the instruction to delete the overlay. Provenance in config is neutral by rule — see [Spec overlays](#spec-overlays) |
 | `schemaPatchesRequireAbsent` | 2 | `"<Schema>.<dotted.path>"` entries that must **not** already resolve. The `schemaPatches` counterpart of the panic `schemaCreations` gets free |
 | `tagRenames` | 1 | OpenAPI tag → tag, **for filename selection only**. Method names, godoc and the published spec are untouched |
 | `version` | **0** | URL version segment for operations whose own path carries none. Precedence: operation `version` > a version prefix on the spec path > this. Zero users because all five Security Cloud specs now carry their own `/v1/` — see the version-key rule in [CLAUDE.md](../CLAUDE.md#ingesting-a-new-gitops-bundle) |
@@ -440,6 +441,85 @@ the worked example: our creation was `ODVRecommendation`, upstream shipped
 spec had been fully repaired. **Diff config's overrides against every ingest, not
 just the schemas.** A silent override going redundant has happened three times in
 five builds.
+
+### Spec overlays
+
+An overlay fast-tracks a spec change that is published upstream but not yet in a
+GitOps bundle into an ordinary release, and retires itself when the bundle
+catches up. It is **not** a dev channel: no build tag, no separate package, no
+long-lived branch. Its output is ordinary generated code in the ordinary package.
+
+Why not `make ingest`: a change in flight lives in a team's *source* spec, and the
+bundle's copy of the same spec is pipeline-processed (different `info`, `servers`,
+security scheme), so copying the source regresses it. Hand-patching `testing/`
+breaks the never-modify-`testing/` rule, is invisible in the diff and never
+expires. An overlay is the tracked, expiring alternative.
+
+**Shape.** `overlays` entries on a spec — `name`, `file` (relative to
+`tools/generate`), `added`, `removeWhen` — point at a YAML file with two parts:
+`schemas` (whole component schemas to create) and `extend` (per existing schema:
+`discriminatorMapping` entries and `oneOf` names to add). Structured, not a text
+diff, because a diff is anchored to the source's line numbers and indentation and
+the bundle differs in both. `overlay.go` is the authority.
+
+**Where it runs.** After `loadSpec`, before every other pass, in all three
+emitters (`processSpec`, `processPackage`, `processPackageTypesOnly`), on the
+`testing/` path **and** the `api/` fallback. `publishSpecs` does **not** apply it:
+`api/*.json` stays the bundle as published, which is what lets the expiry check
+fire in CI as well as locally (an `api/` that carried the overlay would trip it on
+every fallback run). The Go surface therefore differs from `api/` by exactly the
+overlay; `TestConfiguredOverlaysApplyToPublishedSpecs` pins that every configured
+overlay still applies to `api/`.
+
+**Self-expiring**, the same contract as `schemaCreations`. Generation fails, naming
+the overlay, when:
+
+- the spec already declares a schema the overlay creates ("the bundle carries
+  this; delete the overlay and its config entry") — which is also what applying an
+  overlay twice does;
+- an `extend` target is gone, has lost its discriminator, or already maps the
+  value / lists the variant;
+- a created schema `$ref`s something the spec does not declare;
+- a created schema emits no type (unreachable from any whitelisted operation).
+
+A generate that fails this way is the spec being repaired. Delete the entry, the
+file, and re-run `make generate`.
+
+**Config passes may not target an overlay's schemas** (`schemaPatches`,
+`enumAdditions`, `propertyRenames`, … — checked by name). They run on the `testing/`
+path only, since `api/` carries their output, while the overlay runs on both, so a
+patch aimed at one would generate different code on the two paths. Put the
+correction in the overlay file.
+
+**Visible.** Every Go type generated from an overlay schema, and every enum
+generated from one of its properties, carries a godoc line naming the overlay as
+pre-release and exempt from the compatibility promise. The note is applied to the
+emitted types, not written into the schema description, because a description is
+copied onto every field that `$ref`s it.
+
+**Disclosure.** The repository is public and the source changes are not. Nothing
+tracked — config, overlay files, godoc, tests, docs, commit messages, branch or PR
+names — may name the source repository, PR number or URL, ticket key or author.
+Provenance in tracked files is the overlay name, date added, what it creates, and
+its removal condition. The crosswalk from overlay to source lives only in the
+gitignored `docs/local/internal-provenance.local.md`.
+
+**Compatibility policy.** A type shipped from an overlay can change shape before
+its source merges, so overlay types are **exempt from the SDK's compatibility
+promise** until the bundle carries them; a shape change on the day the bundle
+catches up is not a breaking change on its own account. The cost of that is the
+reason for entry criteria, all three required before an overlay merges:
+
+1. the source change is approved upstream, not merely open;
+2. its behaviour is wire-probed with a known-good control, and the findings
+   recorded in WIRE-FACTS.md, including every place the wire disagrees with the
+   overlay;
+3. an acceptance test round-trips the new surface through the typed API.
+
+**Retiring one.** When generation fails with the bundle-carries-this message: delete
+the overlay file and its config entry, run `make generate`, and diff — types the
+bundle names differently will rename here, which the exemption above covers; record
+it in INGEST-HISTORY.md and report downstream breakage by file.
 
 ### The generator keeps its own copy of `tenantFirstNamespaces`
 
