@@ -8,12 +8,14 @@ package jamfplatform_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/jamf/jamfplatform-go-sdk/jamfplatform"
 	"github.com/jamf/jamfplatform-go-sdk/jamfplatform/blueprints"
+	"github.com/jamf/jamfplatform-go-sdk/jamfplatform/pro"
 )
 
 func createTestBlueprint(t *testing.T, c *jamfplatform.Client, name string, groupID string, steps []blueprints.BlueprintStep) *blueprints.BlueprintDetail {
@@ -900,4 +902,186 @@ func TestAcceptance_Blueprint_DeclarationsComponentRoundTrip(t *testing.T) {
 	if len(lb.Declarations) != 1 || lb.Declarations[0].Type != "com.apple.configuration.sdk-acc-unlisted" {
 		t.Fatalf("unlisted declaration read back as %+v", lb.Declarations)
 	}
+}
+
+// TestAcceptance_Blueprint_JamfAppCatalogComponent covers com.jamf.alme: typed
+// round-trip across every schedule form, then the server's refusals. App IDs come
+// from the App Installers catalogue, because the spec's own example ("0F3") does
+// not exist on the wire.
+func TestAcceptance_Blueprint_JamfAppCatalogComponent(t *testing.T) {
+	groupID := requireSmartGroupFixture(t)
+	c := accEnvClient(t)
+	ctx := context.Background()
+
+	available, err := blueprints.New(c).ListBlueprintComponents(ctx)
+	if err != nil {
+		skipOnServerError(t, err)
+		t.Fatalf("ListBlueprintComponents failed: %v", err)
+	}
+	enabled := false
+	for _, comp := range available {
+		if comp.Identifier == "com.jamf.alme" {
+			enabled = true
+		}
+	}
+	if !enabled {
+		t.Skip("com.jamf.alme is not an enabled blueprint component on this environment")
+	}
+
+	titles, err := pro.New(c).ListAppInstallerTitlesV1(ctx, nil, "")
+	if err != nil {
+		skipOnServerError(t, err)
+		t.Fatalf("ListAppInstallerTitlesV1 failed: %v", err)
+	}
+	// The App Catalog is a subset of the App Installers catalogue (wire-probed
+	// 2026-12-09: about half of the titles answer NOT_FOUND), and nothing on a title
+	// says which. A create reports every unknown app in one 400, attributed by
+	// index, so one request that can never succeed (it carries an id no catalogue
+	// holds) sorts forty titles and stores nothing.
+	const sentinel = "ZZZ-NOT-A-TITLE"
+	if len(titles) > 39 {
+		titles = titles[:39]
+	}
+	probe := []blueprints.JamfAppCatalogApp{{AppID: sentinel}}
+	for _, title := range titles {
+		probe = append(probe, blueprints.JamfAppCatalogApp{AppID: title.ID})
+	}
+	_, err = blueprints.New(c).CreateBlueprint(ctx, &blueprints.CreateBlueprintRequest{
+		Name:  "sdk-acc-alme-probe-" + runSuffix(),
+		Scope: blueprints.CreateScope{DeviceGroups: []string{groupID}},
+		Steps: makeStep("com.jamf.alme", blueprints.JamfAppCatalogConfiguration{Apps: probe}),
+	})
+	apiErr := jamfplatform.AsAPIError(err)
+	if apiErr == nil || !apiErr.HasStatus(400) {
+		skipOnServerError(t, err)
+		t.Fatalf("the membership probe must be refused with 400 (it carries an unknown id), got %v", err)
+	}
+	missing := make(map[int]bool)
+	for _, d := range apiErr.Details() {
+		if d.Code != "NOT_FOUND" {
+			t.Fatalf("membership probe: unexpected error %+v", d)
+		}
+		var idx int
+		if _, err := fmt.Sscanf(d.Field, "steps[0].components[0].configuration.apps[%d].appId", &idx); err != nil {
+			t.Fatalf("membership probe: unparseable field %q", d.Field)
+		}
+		missing[idx] = true
+	}
+	if !missing[0] {
+		t.Fatalf("the sentinel id was not reported NOT_FOUND: %v", apiErr)
+	}
+	var ids []string
+	for i, title := range titles {
+		if !missing[i+1] {
+			ids = append(ids, title.ID)
+		}
+	}
+	if len(ids) < 3 {
+		t.Skipf("found %d App Catalog apps among the first 39 App Installer titles, need 3", len(ids))
+	}
+	idA, idB, idC := ids[0], ids[1], ids[2]
+
+	window := func(repeat blueprints.JamfAppCatalogScheduleWindowRepeat) blueprints.JamfAppCatalogScheduleWindow {
+		return blueprints.JamfAppCatalogScheduleWindow{
+			StartDate: "2026-12-10", StartTime: "22:00:00", EndTime: "06:00:00", Repeat: repeat,
+		}
+	}
+	tz := "Europe/London"
+	endDate := "2027-06-30"
+	freq := 2
+	daily := window(blueprints.JamfAppCatalogScheduleWindowRepeatDaily)
+	daily.TimeZone = &tz
+	weekly := window(blueprints.JamfAppCatalogScheduleWindowRepeatWeekly)
+	weekly.RepeatFrequency = &freq
+	weekly.WeekDays = &[]string{
+		blueprints.JamfAppCatalogScheduleWindowWeekDaysMonday,
+		blueprints.JamfAppCatalogScheduleWindowWeekDaysFriday,
+	}
+	weekly.EndDate = &endDate
+	monthly := window(blueprints.JamfAppCatalogScheduleWindowRepeatMonthly)
+	monthly.MonthDays = &[]int{1, 15}
+
+	sched := func(w ...blueprints.JamfAppCatalogScheduleWindow) *blueprints.JamfAppCatalogDeploymentConfiguration {
+		return &blueprints.JamfAppCatalogDeploymentConfiguration{Schedule: &w}
+	}
+	cfg := blueprints.JamfAppCatalogConfiguration{Apps: []blueprints.JamfAppCatalogApp{
+		{AppID: idA},
+		{AppID: idB, DeploymentConfiguration: sched(daily, monthly)},
+		{AppID: idC, DeploymentConfiguration: sched(weekly)},
+	}}
+
+	got := createTestBlueprint(t, c, "sdk-acc-alme-"+runSuffix(), groupID, makeStep("com.jamf.alme", cfg))
+	if len(got.Steps) != 1 || len(got.Steps[0].Components) != 1 {
+		t.Fatalf("expected one step carrying one component, got %+v", got.Steps)
+	}
+	comp := got.Steps[0].Components[0]
+	if comp.Identifier != "com.jamf.alme" {
+		t.Fatalf("component identifier = %q", comp.Identifier)
+	}
+	var back blueprints.JamfAppCatalogConfiguration
+	dec := json.NewDecoder(strings.NewReader(string(comp.Configuration)))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&back); err != nil {
+		t.Fatalf("decoding the read-back configuration: %v\nbody: %s", err, comp.Configuration)
+	}
+	if len(back.Apps) != 3 {
+		t.Fatalf("read back %d apps, want 3: %s", len(back.Apps), comp.Configuration)
+	}
+	if back.Apps[0].AppID != idA || back.Apps[0].DeploymentConfiguration != nil {
+		t.Errorf("bare app did not round-trip: %+v", back.Apps[0])
+	}
+	two := back.Apps[1].DeploymentConfiguration
+	if two == nil || two.Schedule == nil || len(*two.Schedule) != 2 {
+		t.Fatalf("two-window schedule did not round-trip: %s", comp.Configuration)
+	}
+	if w := (*two.Schedule)[0]; w.TimeZone == nil || *w.TimeZone != tz {
+		t.Errorf("timeZone did not round-trip: %+v", w)
+	}
+	if w := (*two.Schedule)[1]; w.MonthDays == nil || len(*w.MonthDays) != 2 {
+		t.Errorf("monthDays did not round-trip: %+v", w)
+	}
+	wk := back.Apps[2].DeploymentConfiguration
+	if wk == nil || wk.Schedule == nil || len(*wk.Schedule) != 1 {
+		t.Fatalf("weekly schedule did not round-trip: %s", comp.Configuration)
+	}
+	if w := (*wk.Schedule)[0]; w.RepeatFrequency == nil || *w.RepeatFrequency != 2 ||
+		w.WeekDays == nil || len(*w.WeekDays) != 2 || w.EndDate == nil || *w.EndDate != endDate {
+		t.Errorf("weekly window did not round-trip: %+v", w)
+	}
+
+	// Refusals. Each names the field it is attributed to, so a different 400 fails.
+	bad := func(name string, apps []blueprints.JamfAppCatalogApp, status int, code, field string) {
+		t.Run(name, func(t *testing.T) {
+			bp := blueprints.New(c)
+			_, err := bp.CreateBlueprint(ctx, &blueprints.CreateBlueprintRequest{
+				Name:  "sdk-acc-alme-bad-" + runSuffix(),
+				Scope: blueprints.CreateScope{DeviceGroups: []string{groupID}},
+				Steps: makeStep("com.jamf.alme", blueprints.JamfAppCatalogConfiguration{Apps: apps}),
+			})
+			if err == nil {
+				t.Fatal("CreateBlueprint succeeded; the refusal this test pins has been lifted")
+			}
+			skipOnServerError(t, err)
+			apiErr := jamfplatform.AsAPIError(err)
+			if apiErr == nil || !apiErr.HasStatus(status) {
+				t.Fatalf("want %d, got %v", status, err)
+			}
+			if !strings.Contains(err.Error(), "["+code+"]") {
+				t.Errorf("want code %s in %s", code, apiErr.Summary())
+			}
+			found := false
+			for f := range apiErr.FieldErrors() {
+				found = found || strings.Contains(f, field)
+			}
+			if !found {
+				t.Errorf("no error attributed to %q: %s", field, apiErr.Summary())
+			}
+		})
+	}
+	bad("weeklyWithoutWeekDays", []blueprints.JamfAppCatalogApp{{AppID: idA, DeploymentConfiguration: sched(window(blueprints.JamfAppCatalogScheduleWindowRepeatWeekly))}}, 400, "FIELD_IS_REQUIRED", "weekDays")
+	bad("monthlyWithoutMonthDays", []blueprints.JamfAppCatalogApp{{AppID: idA, DeploymentConfiguration: sched(window(blueprints.JamfAppCatalogScheduleWindowRepeatMonthly))}}, 400, "FIELD_IS_REQUIRED", "monthDays")
+	bad("duplicateAppID", []blueprints.JamfAppCatalogApp{{AppID: idA}, {AppID: idA}}, 400, "ITEM_ALREADY_EXISTS", "appId")
+	// The spec's own example ID. Wire-probed 2026-12-09 as absent; if it starts
+	// resolving the example is finally real and this case can go.
+	bad("specExampleAppIDUnknown", []blueprints.JamfAppCatalogApp{{AppID: "0F3"}}, 400, "NOT_FOUND", "appId")
 }
