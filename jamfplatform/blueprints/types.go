@@ -1167,6 +1167,85 @@ type IntelligenceSettingsDeclarationPayload struct {
 	ForceOnDeviceOnlyTranslation *bool `json:"ForceOnDeviceOnlyTranslation,omitzero"`
 }
 
+// JamfAppCatalogApp An app from the Jamf App Catalog.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogApp struct {
+	// Unique identifier of the app from the Jamf App Catalog.
+	AppID string `json:"appId"`
+	// Provides additional configuration for the app.
+	DeploymentConfiguration *JamfAppCatalogDeploymentConfiguration `json:"deploymentConfiguration,omitzero"`
+}
+
+// JamfAppCatalogComponent ## Using Jamf App Catalog apps as blueprint components Blueprint component that installs and manages Jamf App Catalog apps on managed devices. Each component contains one or more app entries in the `apps` array.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogComponent struct {
+	// Configuration for one or more Jamf App Catalog apps.
+	Configuration JamfAppCatalogConfiguration `json:"configuration"`
+	// Identifies this component as a Jamf App Catalog (`alme`) component.
+	Identifier string `json:"identifier"`
+}
+
+// JamfAppCatalogConfiguration Configuration for one or more Jamf App Catalog apps.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogConfiguration struct {
+	// Array of Jamf App Catalog apps to include in the blueprint. Maximum 40 apps allowed. App IDs must be
+	// unique.
+	Apps []JamfAppCatalogApp `json:"apps"`
+}
+
+// JamfAppCatalogDeploymentConfiguration Provides additional configuration for the app.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogDeploymentConfiguration struct {
+	// Time windows during which downloads and installations are permitted. When omitted or empty, there is
+	// no restriction on download and install timing. Maximum 10 windows.
+	Schedule *[]JamfAppCatalogScheduleWindow `json:"schedule,omitzero"`
+}
+
+// JamfAppCatalogScheduleWindow A single recurring time window during which the device is permitted to download and install.
+// Pre-release: declared by the SDK's "jamf-app-catalog" spec overlay and not yet in any published
+// spec. Its shape may change before the spec carries it, and it is exempt from the SDK's compatibility
+// promise until then.
+type JamfAppCatalogScheduleWindow struct {
+	// Last date the window is active, in ISO 8601 format (YYYY-MM-DD). Must be on or after `startDate`. If
+	// omitted, the window repeats indefinitely.
+	EndDate *string `json:"endDate,omitzero"`
+	// Time of day the window closes, in ISO 8601 format (HH:mm:ss). May be earlier than `startTime` to
+	// represent an overnight window.
+	EndTime string `json:"endTime"`
+	// Days of the month the window is active. Required when `repeat` is `monthly`; not valid for other
+	// repeat values.
+	MonthDays *[]int `json:"monthDays,omitzero"`
+	// Repetition pattern for the window: - `daily`: repeats every day - `weekly`: repeats on the days
+	// specified in `weekDays`; `weekDays` and `repeatFrequency` are required - `monthly`: repeats on the
+	// days specified in `monthDays`; `monthDays` is required.
+	// The server validates these combinations and returns `400` if `weekDays`, `monthDays`, or
+	// `repeatFrequency` are inconsistent with the chosen `repeat` value.
+	// Allowed values: see the JamfAppCatalogScheduleWindowRepeat constants.
+	Repeat string `json:"repeat"`
+	// Number of weeks between recurrences. Required when `repeat` is `weekly`; not valid for other repeat
+	// values. For example, `2` means every two weeks.
+	RepeatFrequency *int `json:"repeatFrequency,omitzero"`
+	// Date the window first becomes active, in ISO 8601 format (YYYY-MM-DD).
+	StartDate string `json:"startDate"`
+	// Time of day the window opens, in ISO 8601 format (HH:mm:ss).
+	StartTime string `json:"startTime"`
+	// IANA Time Zone Database identifier for `startTime` and `endTime`. If omitted, the device's local
+	// timezone is used.
+	TimeZone *string `json:"timeZone,omitzero"`
+	// Days of the week the window is active. Required when `repeat` is `weekly`; not valid for other
+	// repeat values.
+	// Allowed values: see the JamfAppCatalogScheduleWindowWeekDays constants.
+	WeekDays *[]string `json:"weekDays,omitzero"`
+}
+
 // KeyboardSettingsDeclaration Configures keyboard settings.
 type KeyboardSettingsDeclaration struct {
 	// The channel to which the declaration applies: - `SYSTEM` — applies to the system (device) channel

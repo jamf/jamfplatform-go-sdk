@@ -1,0 +1,175 @@
+# Spec overlay: the Jamf App Catalog blueprint component (`com.jamf.alme`).
+#
+# Applied in memory by tools/generate (overlay.go) and listed under `overlays`
+# for the blueprints spec in config.json. Retired when the bundle declares
+# JamfAppCatalogComponent: generation then fails and this file and its config
+# entry are deleted. Docs: docs/STYLE.md#spec-overlays.
+extend:
+  Component:
+    discriminatorMapping:
+      com.jamf.alme: JamfAppCatalogComponent
+    oneOf:
+      - JamfAppCatalogComponent
+schemas:
+  JamfAppCatalogComponent:
+    type: object
+    description: |
+      ## Using Jamf App Catalog apps as blueprint components
+
+      Blueprint component that installs and manages Jamf App Catalog apps on managed devices.
+      Each component contains one or more app entries in the `apps` array.
+    required:
+      - identifier
+      - configuration
+    properties:
+      identifier:
+        type: string
+        const: com.jamf.alme
+        example: com.jamf.alme
+        description: Identifies this component as a Jamf App Catalog (`alme`) component.
+      configuration:
+        $ref: '#/components/schemas/JamfAppCatalogConfiguration'
+  JamfAppCatalogConfiguration:
+    type: object
+    description: Configuration for one or more Jamf App Catalog apps.
+    required:
+      - apps
+    properties:
+      apps:
+        type: array
+        description: Array of Jamf App Catalog apps to include in the blueprint. Maximum 40 apps allowed. App IDs must be unique.
+        minItems: 1
+        maxItems: 40
+        items:
+          $ref: '#/components/schemas/JamfAppCatalogApp'
+    example:
+      apps:
+        - appId: "0F3"
+  JamfAppCatalogApp:
+    type: object
+    description: An app from the Jamf App Catalog.
+    required:
+      - appId
+    properties:
+      appId:
+        type: string
+        minLength: 1
+        description: Unique identifier of the app from the Jamf App Catalog.
+        example: "0F3"
+      deploymentConfiguration:
+        $ref: '#/components/schemas/JamfAppCatalogDeploymentConfiguration'
+  JamfAppCatalogDeploymentConfiguration:
+    type: object
+    description: Provides additional configuration for the app.
+    properties:
+      schedule:
+        type: array
+        description: |
+          Time windows during which downloads and installations are permitted.
+          When omitted or empty, there is no restriction on download and install timing.
+          Maximum 10 windows.
+        maxItems: 10
+        items:
+          $ref: '#/components/schemas/JamfAppCatalogScheduleWindow'
+        nullable: true
+        example:
+          - startDate: "2024-01-15"
+            startTime: "22:00:00"
+            endTime: "06:00:00"
+            repeat: weekly
+            repeatFrequency: 1
+            weekDays:
+              - monday
+              - wednesday
+              - friday
+  JamfAppCatalogScheduleWindow:
+    type: object
+    description: A single recurring time window during which the device is permitted to download and install.
+    required:
+      - startDate
+      - startTime
+      - endTime
+      - repeat
+    properties:
+      startDate:
+        type: string
+        format: date
+        pattern: '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$'
+        description: Date the window first becomes active, in ISO 8601 format (YYYY-MM-DD).
+        example: "2024-01-15"
+      startTime:
+        type: string
+        pattern: '^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$'
+        description: Time of day the window opens, in ISO 8601 format (HH:mm:ss).
+        example: "09:00:00"
+      endDate:
+        type: string
+        format: date
+        pattern: '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$'
+        description: Last date the window is active, in ISO 8601 format (YYYY-MM-DD). Must be on or after `startDate`. If omitted, the window repeats indefinitely.
+        example: "2024-12-31"
+        nullable: true
+      endTime:
+        type: string
+        pattern: '^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$'
+        description: Time of day the window closes, in ISO 8601 format (HH:mm:ss). May be earlier than `startTime` to represent an overnight window.
+        example: "17:00:00"
+      timeZone:
+        type: string
+        minLength: 1
+        description: IANA Time Zone Database identifier for `startTime` and `endTime`. If omitted, the device's local timezone is used.
+        example: "America/New_York"
+        nullable: true
+      repeat:
+        type: string
+        enum:
+          - daily
+          - weekly
+          - monthly
+        example: daily
+        description: |
+          Repetition pattern for the window:
+          - `daily`: repeats every day
+          - `weekly`: repeats on the days specified in `weekDays`; `weekDays` and `repeatFrequency` are required
+          - `monthly`: repeats on the days specified in `monthDays`; `monthDays` is required
+
+          The server validates these combinations and returns `400` if `weekDays`, `monthDays`,
+          or `repeatFrequency` are inconsistent with the chosen `repeat` value.
+      repeatFrequency:
+        type: integer
+        minimum: 1
+        maximum: 4
+        description: Number of weeks between recurrences. Required when `repeat` is `weekly`; not valid for other repeat values. For example, `2` means every two weeks.
+        example: 1
+        nullable: true
+      weekDays:
+        type: array
+        uniqueItems: true
+        minItems: 1
+        description: Days of the week the window is active. Required when `repeat` is `weekly`; not valid for other repeat values.
+        items:
+          type: string
+          enum:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+        example:
+          - monday
+          - wednesday
+          - friday
+        nullable: true
+      monthDays:
+        type: array
+        uniqueItems: true
+        minItems: 1
+        description: Days of the month the window is active. Required when `repeat` is `monthly`; not valid for other repeat values.
+        items:
+          type: integer
+          minimum: 1
+          maximum: 31
+        example: [1, 15]
+        nullable: true

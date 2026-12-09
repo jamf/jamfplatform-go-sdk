@@ -149,6 +149,14 @@
           "configuration": "object"
         }
       },
+      "overlays": [
+        {
+          "name": "jamf-app-catalog",
+          "file": "overlays/blueprints/jamf-app-catalog.yaml",
+          "added": "2026-12-09",
+          "removeWhen": "the blueprints spec declares JamfAppCatalogComponent"
+        }
+      ],
       "lenientScalarRoots": [
         "Component"
       ],
