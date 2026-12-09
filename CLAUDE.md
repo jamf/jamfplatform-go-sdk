@@ -534,7 +534,7 @@ agree.** A held row is marked `(**held**)` in its last column.
 | `securitycloud-categories-api.yaml` | `external/jsc-categories` | **v2362** |
 | `securitycloud-uem-connect-api.yaml` | `external/uem-connect` | **v2362** |
 | `securitycloud-enrollment-api.yaml` | `external/securitycloud-enrollment` | **v2362** |
-| `securitycloud-device-groups-api.yaml` | `external/securitycloud-devices` | **v2362** |
+| `securitycloud-device-groups-api.yaml` | `external/securitycloud-devices` | **v2647** |
 | `ai-governance-api.yaml` | `external/ai-governance` | **v2362** |
 | `audit-api.yaml` | `external/audit` | **v2362** |
 | `account-licensing-api.yaml` | `external/account-licensing` | **v2362** |
@@ -588,7 +588,7 @@ carries exactly one scope).
 
 ### Current position and holds
 
-**At v2508 (2026-10-22): all twenty specs, nothing held.** jpapi is at v2508 (`POST /v2/mdm/commands` published again, whitelisted as `SendMdmCommandV2`); the other nineteen are byte-identical since v2495 or earlier. **Previously, at v2495 (2026-10-21):** `account-sso` is at v2495 (six `/v1/users` operations published, unrouted, not whitelisted); `account-organization` is newly carried (six operations, now mounted).
+**At v2647 (2026-12-03): all twenty specs, nothing held.** `securitycloud-devices` is at v2647 (`PUT /v1/devices/group-assignment` published and whitelisted as `SetDevicesGroupAssignmentV1`; routed; `PUT /v1/devices/group` now routed too, only the email lookup is still unrouted); the other nineteen are byte-identical since v2580 or earlier. **Previously, at v2580 (2026-11-13):** `securitycloud-devices` is at v2580 (`POST /v1/devices/lifecycle/search` and `PUT /v1/devices/group` published and whitelisted as `SearchDevicesByEmailV1` / `MoveDevicesToGroupV1`; both unrouted at the gateway, see the disagreements table); the other nineteen are byte-identical since v2508 or earlier. **Previously, at v2508 (2026-10-22):** jpapi is at v2508 (`POST /v2/mdm/commands` published again, whitelisted as `SendMdmCommandV2`); the other nineteen are byte-identical since v2495 or earlier. **Previously, at v2495 (2026-10-21):** `account-sso` is at v2495 (six `/v1/users` operations published, unrouted, not whitelisted); `account-organization` is newly carried (six operations, now mounted).
 
 **Previously, at v2414 (2026-10-02):** jpapi and
 compliance-benchmarks are at v2414, the other seventeen byte-identical since
@@ -643,6 +643,8 @@ recorded**, unless noted.
 | `account` privileges | stripped from the published specs by the pipeline; supplied by `config.requiredPrivileges` (see Packages) | `TestAccountRegistryPrivilegesComeFromGatewayPolicy` |
 | `aigovernance` | every 2xx carries `Jamf-Preview: true`, invisible to the generated surface | `TestAcceptance_AiGovernancePreviewHeader` |
 | `aigovernance` `GetPolicyDeployment` | reports 0 blueprints for policies that blueprints reference | `TestAcceptance_AiGovernanceDeploymentReportsReferencingBlueprints` |
+| `securitycloud` `SearchDevicesByEmailV1` | published at v2580, unrouted: repeated `403 BAD_PERMISSIONS`, identical to a bogus path in the same namespace, while `ListDeviceGroupsV2` answers 200 in the same run (US environment credential, 2026-12-09). Spec followed | `TestAcceptance_SecurityCloudDeviceLookupUnroutedAtGateway` |
+| `securitycloud` `MoveDevicesToGroupV1` | the 412 description names a `forceUpdateAutomaticGroupAssignment` flag the spec does not declare (routed since 2026-12-09; unrouted at v2580) | `TestAcceptance_SecurityCloudDeviceGroupWritesRouted` |
 | `securitycloud` creates | `href` nulled when the response is gzip-encoded (Go's default), present to curl; use the `id` | `assertCreateHrefEmpty` (every Security Cloud create test) |
 
 **Report upstream, never file it** — hand the evidence to the user. The open

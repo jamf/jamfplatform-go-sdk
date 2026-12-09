@@ -2740,3 +2740,80 @@ func TestAcceptance_SecurityCloudUemConnectAcceptNegotiation(t *testing.T) {
 	t.Logf("Accept: application/xml still yields an XML body the JSON decoder rejects, not a 406 — "+
 		"the spec's produces-only-JSON claim remains wrong (%v)", err)
 }
+
+// ---------------------------------------------------------------------------
+// Device lookup by email and move to group
+// ---------------------------------------------------------------------------
+
+// TestAcceptance_SecurityCloudDeviceLookupUnroutedAtGateway pins that
+// POST /v1/devices/lifecycle/search, published at v2580, is NOT yet routed on
+// the prod gateway: it answers the same repeated 403 BAD_PERMISSIONS as a bogus
+// path in the same namespace, while a known path answers 200 in the same run
+// (US environment credential, 2026-12-09). It fails the day the gateway routes
+// it — flip it into a real lookup test then, never delete it. The two group
+// writes, unrouted at v2580, were routed by 2026-12-09 and are pinned by
+// TestAcceptance_SecurityCloudDeviceGroupWritesRouted.
+func TestAcceptance_SecurityCloudDeviceLookupUnroutedAtGateway(t *testing.T) {
+	sc := accSecurityCloudClient(t)
+	ctx := context.Background()
+
+	assertUnrouted := func(what string, err error) {
+		t.Helper()
+		var apiErr *jamfplatform.APIResponseError
+		if !errors.As(err, &apiErr) {
+			t.Fatalf("%s: error = %v, want a 403 BAD_PERMISSIONS (routed now? flip this test)", what, err)
+		}
+		if !apiErr.HasStatus(http.StatusForbidden) || !strings.Contains(apiErr.Body, "BAD_PERMISSIONS") {
+			t.Errorf("%s: status %d body %q, want 403 BAD_PERMISSIONS", what, apiErr.StatusCode, apiErr.Body)
+		}
+	}
+
+	// Controls: a known path answers, a bogus one is the unrouted tell.
+	if _, err := sc.ListDeviceGroupsV2(ctx); err != nil {
+		t.Fatalf("control ListDeviceGroupsV2 failed: %v", err)
+	}
+	jc, err := initJSCAcceptanceClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr := jc.Transport()
+	var sink any
+	assertUnrouted("bogus path", tr.Do(ctx, http.MethodGet, tr.APIPrefix("securitycloud", "v1")+"/bogus-path-zz", nil, &sink))
+
+	for range 2 { // repeat: a one-off 403 proves nothing
+		_, err := sc.SearchDevicesByEmailV1(ctx, &securitycloud.DeviceIdentifiersSearchRequest{Emails: []string{"nobody@example.invalid"}})
+		assertUnrouted("SearchDevicesByEmailV1", err)
+	}
+}
+
+// TestAcceptance_SecurityCloudDeviceGroupWritesRouted pins that PUT
+// /v1/devices/group and PUT /v1/devices/group-assignment reach the service
+// (US environment credential, 2026-12-09): a device GUID that does not exist
+// answers 412 with one error per device, code DEVICE_NOT_MOVED /
+// DEVICE_ASSIGNMENT_NOT_UPDATED, field guids. Nothing is created or moved. The
+// move's description names a forceUpdateAutomaticGroupAssignment flag that
+// the spec does not declare; this fails if the codes change.
+func TestAcceptance_SecurityCloudDeviceGroupWritesRouted(t *testing.T) {
+	sc := accSecurityCloudClient(t)
+	ctx := context.Background()
+	const missing = "00000000-0000-0000-0000-000000000001"
+
+	assert412 := func(what, code string, err error) {
+		t.Helper()
+		var apiErr *jamfplatform.APIResponseError
+		if !errors.As(err, &apiErr) {
+			t.Fatalf("%s: error = %v, want a 412 %s", what, err, code)
+		}
+		if !apiErr.HasStatus(http.StatusPreconditionFailed) || !strings.Contains(apiErr.Body, code) || !strings.Contains(apiErr.Body, missing) {
+			t.Errorf("%s: status %d body %q, want 412 %s naming %s", what, apiErr.StatusCode, apiErr.Body, code, missing)
+		}
+	}
+
+	if _, err := sc.ListDeviceGroupsV2(ctx); err != nil { // control
+		t.Fatalf("control ListDeviceGroupsV2 failed: %v", err)
+	}
+	assert412("MoveDevicesToGroupV1", "DEVICE_NOT_MOVED",
+		sc.MoveDevicesToGroupV1(ctx, &securitycloud.MoveDevicesToGroupRequest{GroupID: "DEFAULT", Guids: []string{missing}}))
+	assert412("SetDevicesGroupAssignmentV1", "DEVICE_ASSIGNMENT_NOT_UPDATED",
+		sc.SetDevicesGroupAssignmentV1(ctx, &securitycloud.SetDevicesGroupAssignmentRequest{GroupAssignmentType: "MANUAL", Guids: []string{missing}}))
+}

@@ -819,6 +819,31 @@ type CreateGroupRequest struct {
 	Name string `json:"name"`
 }
 
+// DeviceIdentifiers Identifiers of a single device.
+type DeviceIdentifiers struct {
+	// Identifier of the Security Cloud customer that owns the device.
+	JscCustomerID string `json:"jscCustomerId"`
+	// Security Cloud device identifier (GUID), the identifier to use when moving devices to a device
+	// group.
+	JscDeviceID string `json:"jscDeviceId"`
+	// External identifier of the device in the UEM, when it has one.
+	UemID string `json:"uemId"`
+}
+
+// DeviceIdentifiersSearchRequest Request body for looking up devices by user email.
+type DeviceIdentifiersSearchRequest struct {
+	// Email addresses of the users whose devices to look up. At most 100 per request, each address once
+	// (addresses that differ only by case are the same address). Addresses are not validated; one that is
+	// not a valid address matches nothing.
+	Emails []string `json:"emails"`
+}
+
+// DeviceIdentifiersSearchResponse Identifiers of the devices that belong to the requested users.
+type DeviceIdentifiersSearchResponse struct {
+	// Matching devices; empty when no email matches a device.
+	Devices []DeviceIdentifiers `json:"devices"`
+}
+
 // Group Represents a device group in Security Cloud.
 type Group struct {
 	// Unique group identifier.
@@ -841,6 +866,26 @@ type GroupListResponseV2 struct {
 	// Device groups belonging to the customer. Always contains at least the implicit "Default Group"
 	// entry.
 	Groups []GroupListItem `json:"groups"`
+}
+
+// MoveDevicesToGroupRequest Request body for moving devices to a device group.
+type MoveDevicesToGroupRequest struct {
+	// Identifier of the target group, or `DEFAULT` for the default group.
+	GroupID string `json:"groupId"`
+	// Security Cloud device identifiers (GUIDs) of the devices to move, at most 500 per request. They are
+	// the jscDeviceId values returned by the device lookup.
+	Guids []string `json:"guids"`
+}
+
+// SetDevicesGroupAssignmentRequest Request body for setting the group assignment of devices.
+type SetDevicesGroupAssignmentRequest struct {
+	// `MANUAL` keeps the devices in the group they are in. `AUTOMATIC` lets UEM Connect group sync place
+	// them, for devices managed by a UEM connector only.
+	// Allowed values: see the SetDevicesGroupAssignmentRequestGroupAssignmentType constants.
+	GroupAssignmentType string `json:"groupAssignmentType"`
+	// Security Cloud device identifiers (GUIDs) of the devices to update, at most 500 per request. They
+	// are the jscDeviceId values returned by the device lookup.
+	Guids []string `json:"guids"`
 }
 
 // UpdateGroupRequest Request body for updating an existing device group.

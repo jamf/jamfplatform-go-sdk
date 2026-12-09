@@ -10846,6 +10846,20 @@
         {
           "op": "DELETE /v1/groups/{groupId}",
           "name": "DeleteDeviceGroupV1"
+        },
+        {
+          "op": "POST /v1/devices/lifecycle/search",
+          "name": "SearchDevicesByEmailV1"
+        },
+        {
+          "op": "PUT /v1/devices/group",
+          "name": "MoveDevicesToGroupV1",
+          "expectedStatus": 204
+        },
+        {
+          "op": "PUT /v1/devices/group-assignment",
+          "name": "SetDevicesGroupAssignmentV1",
+          "expectedStatus": 204
         }
       ]
     },

@@ -15,6 +15,53 @@ at the top.
 
 ## Builds
 
+**v2647 (bundle dated 2026-12-03) ingested: only `securitycloud-devices` changed, adding one operation; the v2580 move is now routed.** Archive
+SHA-256 `f6b317f5036cb1ad2180b420fe345ac0e447d2aa10ec49fdff60862fd9777931`.
+The other nineteen specs are `unchanged (since v2580)`; `_permissions/routes.yaml`
+gains the path (`scopes.yaml` unchanged). No family added or withdrawn.
+
+- **New operation:** `PUT /v1/devices/group-assignment` (`device-groups:update`,
+  already in the published permissions map; sets `MANUAL`/`AUTOMATIC` group
+  assignment for up to 500 GUIDs, `204`, `412` per-device errors). Whitelisted
+  as `SetDevicesGroupAssignmentV1` (`expectedStatus` 204). One new schema,
+  `SetDevicesGroupAssignmentRequest`; nothing existing changed.
+- **Wire (US environment credential, 2026-12-09; control `ListDeviceGroupsV2` 200, bogus path 403):**
+  `PUT /v1/devices/group-assignment` **is routed** — a nonexistent GUID answers
+  `412 DEVICE_ASSIGNMENT_NOT_UPDATED`, field `guids`. The v2580 `PUT /v1/devices/group`
+  is **now routed too** (`412 DEVICE_NOT_MOVED`); only `POST /v1/devices/lifecycle/search`
+  is still a repeated `403 BAD_PERMISSIONS`. The move's 412 description names a
+  `forceUpdateAutomaticGroupAssignment` flag **absent from the spec** — report
+  upstream. Pins: `TestAcceptance_SecurityCloudDeviceGroupWritesRouted` (new) and
+  `TestAcceptance_SecurityCloudDeviceLookupUnroutedAtGateway` (narrowed).
+
+**v2580 (bundle dated 2026-11-13) ingested: only `securitycloud-devices` changed, adding two operations that the gateway does not yet route.** Archive
+SHA-256 `9cbbac46dfd052b6bcee15154e5b3d92dd5f6ce8ff57f1b53ef1cfe23c3a008d`.
+The other nineteen specs are `unchanged (since v2508)`; `_permissions/routes.yaml`
+gains the two paths (`scopes.yaml` unchanged). No family added or withdrawn.
+
+- **New operations:** `POST /v1/devices/lifecycle/search` (`devices:read`;
+  look up Security Cloud device GUIDs by user email, max 100, unpaginated) and
+  `PUT /v1/devices/group` (`device-groups:update`; move up to 500 devices to a
+  group, `204`, `412` for devices not moved). Whitelisted as
+  `SearchDevicesByEmailV1` and `MoveDevicesToGroupV1` (`expectedStatus` 204).
+  Four new schemas; nothing existing changed. Both privileges were already in
+  the published permissions map, so no `permmap` refresh.
+- **Wire:** both answer a repeated `403 BAD_PERMISSIONS` on an EU environment
+  credential, identical to a bogus path (`/v1/bogus-path-zz`), with
+  `ListDeviceGroupsV2` at 200 as the control in the same run: published, not
+  routed. Pinned by
+  `TestAcceptance_SecurityCloudDeviceLookupAndMoveUnroutedAtGateway`, which
+  must be flipped to a real lifecycle test when it fails. Request-field and
+  `412` behaviour is unprobed. The JSC sandbox credential in `.env.jsc-test`
+  answers `invalid_client` and needs rotating. Raw curl was blocked at CloudFront
+  (403/502 HTML), so only SDK-mediated observations are recorded.
+- **Generated diff:** `devices.go` + `devices_test.go`, `types.go`,
+  `permissions.go`, `api/securitycloud_device_groups_api.json`. CI-parity regen
+  (no `testing/`) is byte-identical. `api/securitycloud_uem_connect_api.json`
+  also moved by one restored `deviceSyncAuth` description: pre-existing drift in
+  the committed file, not from this build.
+- **Open upstream:** report both operations as published ahead of the gateway.
+
 **v2508 (bundle dated 2026-10-21) ingested: only jpapi changed, and its one
 structural change is `POST /v2/mdm/commands` returning to the spec.** Archive
 SHA-256 `8d111835257284b9e85e60da027476ae58e090dd078aabdc47f2232a421ff36a`.
