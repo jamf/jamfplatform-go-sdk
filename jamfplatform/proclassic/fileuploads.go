@@ -8,8 +8,11 @@ package proclassic
 import (
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
+
+	"github.com/jamf/jamfplatform-go-sdk/internal/client"
 )
 
 // UploadFileByResourceIDTypeID creates file attachments in Jamf Pro.
@@ -23,10 +26,44 @@ import (
 //     "diskencryptionconfigurations".
 //   - idType: Name is supported for all but the peripherals resource.
 //     Allowed values: "id", "name".
-func (c *Client) UploadFileByResourceIDTypeID(ctx context.Context, resource string, idType string, id string) error {
+//   - forceIPAUpload: Uploads the .ipa to Jamf Cloud Distribution Service instead of the Jamf Pro database. Only supported
+//     for Jamf Cloud customers and the `mobiledeviceapplicationsipa` resource.
+//
+// The file travels as a single multipart part named `name`. For `mobiledeviceapplicationsipa`, pass
+// `forceIPAUpload` true: it is what publishes the IPA to the cloud distribution point, and it is
+// accepted with Jamf Cloud, Amazon S3 or no distribution point at all. Without it the upload answers
+// 201 and fills in the app record but publishes nothing, and on a Jamf Cloud distribution point the
+// app stays "Availability pending" in the console indefinitely. The app record must already exist
+// (create it with CreateMobileDeviceApplicationByID); an unknown id answers 404. The filename is
+// stored as the app's `general.ipa.name` and must be unique across the tenant. The Classic record does
+// not show when the IPA is ready: when a distribution point is configured
+// (`pro.GetCloudDistributionPointV1`'s `CdnType` is not `NONE`), poll
+// `pro.ListCloudDistributionPointFilesV1` for the `MOBILE_DEVICE_APP` entry whose `FileObjectID` is
+// the app id until its status is `READY`. With no distribution point there is no entry to wait for. On
+// Jamf Cloud, deleting the app with DeleteMobileDeviceApplicationByID also removes its published IPA.
+// Wire-verified 2026-12-16 for `mobiledeviceapplicationsipa` only; the other resources are untested.
+//
+// The upload is sent over HTTP/1.1 with an exact Content-Length, never
+// chunked, so the SDK must be able to size each file part. Pass an *os.File
+// or *bytes.Reader (anything that implements io.Seeker) so it can also rewind
+// the file and retry on a 429/Retry-After; a *bytes.Buffer is sized but not
+// retried. Wrap any other reader with jamfplatform.SizedReader, giving its
+// length, or the call fails with jamfplatform.ErrUnknownUploadSize before
+// anything is sent.
+func (c *Client) UploadFileByResourceIDTypeID(ctx context.Context, resource string, idType string, id string, fileFilename string, file io.Reader, forceIPAUpload bool) error {
 	prefix := c.transport.APIPrefix("proclassic", "")
 	endpoint := fmt.Sprintf("%s/fileuploads/%s/%s/%s", prefix, url.PathEscape(resource), url.PathEscape(idType), url.PathEscape(id))
-	if err := c.transport.DoExpect(ctx, http.MethodPost, endpoint, nil, http.StatusCreated, nil); err != nil {
+	params := url.Values{}
+	if forceIPAUpload {
+		params.Set("FORCE_IPA_UPLOAD", "true")
+	}
+	if encoded := params.Encode(); encoded != "" {
+		endpoint += "?" + encoded
+	}
+	parts := []client.MultipartField{
+		{Name: "name", Filename: fileFilename, Content: file},
+	}
+	if err := c.transport.DoMultipart(ctx, http.MethodPost, endpoint, parts, http.StatusCreated, nil); err != nil {
 		return fmt.Errorf("UploadFileByResourceIDTypeID(%s): %w", resource, err)
 	}
 	return nil

@@ -166,6 +166,7 @@ deliberately kept three of them for exactly that reason.
 | `resolvers` | 6 | **multiple** resolvers on one operation, e.g. resolve a device by name *and* by serial number |
 | `maxPageSize` | 3 | page size requested per page (default 100). **Raise only once the endpoint's true server-side cap is wire-verified** |
 | `pageSizeParam` | 3 | page-size query key (default `page-size`). All three users are `ddmreport`, which calls it `size` |
+| `multipartFile` | 1 | form-field name of a single file part, for an operation whose spec declares **no** `requestBody` though the server takes a multipart upload (`UploadFileByResourceIDTypeID`, field `name`). Self-expiring: generation fails once the spec declares a body |
 | `noRetry` | 2 | opt out of the transport's automatic 5xx retry despite the method qualifying |
 | `resultsField` | 5 | envelope key holding the element array (default `results`) |
 | `unwrapResults` | 6 | return the list body's array directly as this Go type, for a non-paginated list endpoint |
@@ -1719,7 +1720,7 @@ returns and that would cap every call and upload.
 
 ### Multipart uploads: HTTP/1.1, declared length, no threshold, no opt-out
 
-Every `DoMultipart` request — all eleven file-body methods, not only package
+Every `DoMultipart` request — all twelve file-body methods, not only package
 upload — goes over **HTTP/1.1 with an exact `Content-Length`, and nothing is
 ever sent chunked.** Each file part must be sizeable: an `*os.File`, any
 `io.Seeker`, anything with `Len() int` (`*bytes.Buffer`), or a reader wrapped
@@ -1759,7 +1760,7 @@ Decisions that look like omissions:
 - **`SizedReader` exists for streams.** A body streamed from a URL has no size
   the SDK can discover, and only the caller knows it — from the source
   response's `Content-Length`. The alternatives are worse: a size parameter on
-  all eleven methods breaks every caller, and spooling to a temp file or memory
+  all twelve methods breaks every caller, and spooling to a temp file or memory
   inside the SDK is a hidden multi-gigabyte cost. A reader that yields a
   different number of bytes than declared fails the request, never sends a
   malformed body. A `SizedReader` is not seekable, so its upload is not retried.
@@ -2042,6 +2043,12 @@ gates act only on the devices named in
 IDs) and skip without it, so no run ever picks a device on its own. IPSec *rejection* cases are
 ungated: they omit required top-level fields, so nothing can be provisioned even
 if a server-side rule stops being enforced.
+
+`JAMFPLATFORM_ACC_CLASSIC_IPA_PATH` is a fixture rather than a gate: the path to
+a real in-house `.ipa`, which
+`TestAcceptance_Classic_UploadFileMobileDeviceApplicationIPA` uploads to a fresh
+app and skips without. CI does not set it, because the repository carries no
+signed IPA.
 
 ### Diagnostics
 

@@ -462,6 +462,18 @@ type OperationDef struct {
 	// a general escape hatch: most PUT endpoints have no such precondition
 	// and should keep the default auto-retry.
 	NoRetry bool `json:"noRetry,omitempty"`
+
+	// MultipartFile names the form field of a single file part, for an
+	// operation whose spec declares no requestBody at all although the server
+	// takes a multipart upload (Classic's POST /fileuploads/..., whose
+	// description carries only a curl -F example). The generator emits the
+	// multipart method — a `file io.Reader` plus `fileFilename` — exactly as
+	// for a spec-declared multipart body, so HTTP/1.1, exact Content-Length
+	// and the size rules all apply.
+	//
+	// Self-expiring: generation fails once the spec declares a requestBody
+	// for the operation, since the spec's own schema then supersedes this.
+	MultipartFile string `json:"multipartFile,omitempty"`
 }
 
 // ResolverConfig declares a name->ID resolver the generator should emit
