@@ -39,7 +39,8 @@ import (
 // not show when the IPA is ready: when a distribution point is configured
 // (`pro.GetCloudDistributionPointV1`'s `CdnType` is not `NONE`), poll
 // `pro.ListCloudDistributionPointFilesV1` for the `MOBILE_DEVICE_APP` entry whose `FileObjectID` is
-// the app id until its status is `READY`. With no distribution point there is no entry to wait for.
+// the app id until its status is `READY`. With no distribution point there is no entry to wait for. On
+// Jamf Cloud, deleting the app with DeleteMobileDeviceApplicationByID also removes its published IPA.
 // Wire-verified 2026-12-16 for `mobiledeviceapplicationsipa` only; the other resources are untested.
 //
 // The upload is sent over HTTP/1.1 with an exact Content-Length, never

@@ -5542,6 +5542,16 @@ observed) — and only when a distribution point is configured.
 `TestAcceptance_Classic_UploadFileMobileDeviceApplicationIPA` polls it, and
 skips the poll under `cdnType` `NONE`.
 
+**Deleting the app deletes its published file** (Jamf Cloud, 2026-12-16): a
+fresh app uploaded with the flag had its inventory entry `READY` and its IPA in
+`GET /pro/v1/jcds/files`; `DELETE /proclassic/mobiledeviceapplications/id/{id}`
+answered `200` and both listings were empty within 5 s and still empty 95 s
+later. Not tested on Amazon S3.
+
+Switching the distribution point away from Jamf Cloud and back starts a new,
+empty inventory (a new `inventoryId`): packages published before the switch no
+longer appear in either listing.
+
 The inventory lists one entry per **filename**: three console uploads of the
 same `GoProjects.ipa` to three apps left a single entry, owned by the last
 app. The earlier apps' files appear to have been displaced. Unverified beyond
