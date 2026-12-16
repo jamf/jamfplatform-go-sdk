@@ -4640,6 +4640,7 @@
       "namespace": "proclassic",
       "package": "proclassic",
       "methodNotes": {
+        "UploadFileByResourceIDTypeID": "The file travels as a single multipart part named `name`. For `mobiledeviceapplicationsipa`, pass `forceIPAUpload` true: it is what publishes the IPA to the cloud distribution point, and it is accepted with Jamf Cloud, Amazon S3 or no distribution point at all. Without it the upload answers 201 and fills in the app record but publishes nothing, and on a Jamf Cloud distribution point the app stays \"Availability pending\" in the console indefinitely. The app record must already exist (create it with CreateMobileDeviceApplicationByID); an unknown id answers 404. The filename is stored as the app's `general.ipa.name` and must be unique across the tenant. The Classic record does not show when the IPA is ready: when a distribution point is configured (`pro.GetCloudDistributionPointV1`'s `CdnType` is not `NONE`), poll `pro.ListCloudDistributionPointFilesV1` for the `MOBILE_DEVICE_APP` entry whose `FileObjectID` is the app id until its status is `READY`. With no distribution point there is no entry to wait for. Wire-verified 2026-12-16 for `mobiledeviceapplicationsipa` only; the other resources are untested.",
         "CreateComputerCommandByCommand": "Pass the plain command name: the allowed-values list above is the spec's, and its entries carry prose annotations such as \"(macOS 10.14.4 and later)\" that the server refuses (500). Names are matched case-insensitively. Wire-verified 2026-10-19: EnableRemoteDesktop, DisableRemoteDesktop and UnlockUserAccount (which needs `general.user_name` in the body) answer 201. BlankPush, RestartDevice, DeviceLock, SettingsEnableBluetooth, SettingsDisableBluetooth and ScheduleOSUpdate are recognised but answer 400 `No command was queued for computer {id}` on the test fixtures; ShutDownDevice, EraseDevice, DeleteUser and UnmanageDevice are recognised (a nonexistent ID answers 400 `Unable to match computer`) and were not sent to a real computer. Every other name, including ProfileList, DeviceInformation, UpdateInventory and ClearPasscode, answers 500 INTERNAL_SERVER_ERROR before the ID is looked at. The response lists one `Command` per computer, each with its own UUID (`CommandUUID`), which is the handle for GetComputerCommandByUUID and GetComputerCommandsByStatus; an identical pending command for one computer is deduplicated and returns the earlier UUID. Name the computers in the request body; several are allowed. One unknown ID fails the whole request (400 `Unable to match computer`) and queues nothing.",
         "GetComputerCommandByUUID": "An unknown UUID answers 500, not 404.",
         "GetComputerCommandByName": "Filters the command list by command name. An unknown name answers 404. Lists the command's computers flat, one command per element: the spec's single-command response does not match the wire.",
@@ -9848,6 +9849,10 @@
           "op": "POST /fileuploads/{resource}/{idType}/{id}",
           "name": "UploadFileByResourceIDTypeID",
           "expectedStatus": 201,
+          "multipartFile": "name",
+          "params": [
+            "FORCE_IPA_UPLOAD:bool:forceIPAUpload"
+          ],
           "pathNames": {
             "id": "id"
           }

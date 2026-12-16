@@ -6,8 +6,10 @@
 package proclassic
 
 import (
+	"bytes"
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -17,10 +19,15 @@ func TestUploadFileByResourceIDTypeID(t *testing.T) {
 		if r.Method != http.MethodPost {
 			t.Errorf("method = %s, want POST", r.Method)
 		}
+		if ct := r.Header.Get("Content-Type"); !strings.HasPrefix(ct, "multipart/form-data") {
+			t.Errorf("Content-Type = %q, want multipart/form-data", ct)
+		}
+		if r.URL.Query().Get("FORCE_IPA_UPLOAD") == "" {
+			t.Errorf("query param FORCE_IPA_UPLOAD not sent")
+		}
 		w.WriteHeader(http.StatusCreated)
 	})
-
-	err := c.UploadFileByResourceIDTypeID(context.Background(), "test-id", "test-id", "test-id")
+	err := c.UploadFileByResourceIDTypeID(context.Background(), "test-id", "test-id", "test-id", "test.bin", bytes.NewBufferString("stub"), true)
 	if err != nil {
 		t.Fatal(err)
 	}

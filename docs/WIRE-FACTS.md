@@ -5493,6 +5493,60 @@ Identical on all three.
   CRUD and resolver tests for accounts and groups create with `Custom` for this
   reason.
 
+### Classic in-house app upload: without `FORCE_IPA_UPLOAD` the IPA is never published (2026-12-16)
+
+`POST /fileuploads/mobiledeviceapplicationsipa/id/{id}` declares no
+`requestBody`; the server takes `multipart/form-data`, and the field name is
+not significant (`name` and `file` both work). The part's filename becomes
+`general.ipa.name` and is unique tenant-wide. Probed on one EU environment
+credential, with a `GET /proclassic/mobiledeviceapplications` 200 control in
+each invocation, and a 41 MB IPA.
+
+| upload | answer | Classic record | cloud distribution point | console |
+|---|---|---|---|---|
+| empty body | `409` `API file upload exception:java.lang.NullPointerException` | — | — | — |
+| to a nonexistent app id | `404` Classic status page; no app is created | — | — | — |
+| multipart, no flag | `201` `<mobile_device_application><id>N</id>…` | `ipa.name` set, icon and version filled from the IPA | **no entry**, still absent after 30+ minutes and after a no-op PUT | "Availability pending", indefinitely |
+| multipart, `?FORCE_IPA_UPLOAD=true` | `201`, same body | byte-identical to the row above | `MOBILE_DEVICE_APP` entry, `fileObjectId` = app id, `READY` within ~15 s | banner clears on reload |
+| console upload, for comparison | form save | byte-identical to the rows above | `READY` within seconds | banner clears on reload |
+
+Re-run on the same environment with the distribution point switched to
+Amazon S3, then to none (`cdnType` `NONE`), a fresh app per upload:
+
+| distribution point | with flag | without flag |
+|---|---|---|
+| Jamf Cloud | `201`; entry `READY` in ~15 s; banner clears | `201`; no entry; "Availability pending" indefinitely |
+| Amazon S3 | `201`; entry `READY` in ~11 s; no banner | `201`; no entry; **no banner** |
+| none | `201`; no entry (nothing to publish to); no banner | `201`; no entry; no banner |
+
+So the upload succeeds either way, only the flag publishes the IPA, and only
+Jamf Cloud turns the missing publish into a visible pending state. The spec's
+"only supported for Jamf Cloud customers" is narrower than the wire: the flag
+is accepted, and publishes, on S3 too, and is harmless with no distribution
+point. Whether a device can install an S3 app uploaded without the flag was not
+tested. The
+spec does declare `FORCE_IPA_UPLOAD` ("Uploads the .ipa to Jamf Cloud
+Distribution Service instead of the Jamf Pro database"); the operation's
+whitelist entry simply never listed it. The flag works on an app record
+created through the API moments before, as well as on one already holding an
+upload.
+
+**Readiness is not visible in the Classic record.** `ipa.uri` and `ipa.data`
+are empty in every case above, and the console banner is rendered into the
+page server-side with a Refresh action that only reloads it. The only API
+signal is `GET /pro/v1/cloud-distribution-point/files`
+(`ListCloudDistributionPointFilesV1`): the entry whose `type` is
+`MOBILE_DEVICE_APP` and whose `fileObjectId` is the app id, with `status`
+`READY` (`PENDING` and `ERROR` are the spec's other values; neither was
+observed) — and only when a distribution point is configured.
+`TestAcceptance_Classic_UploadFileMobileDeviceApplicationIPA` polls it, and
+skips the poll under `cdnType` `NONE`.
+
+The inventory lists one entry per **filename**: three console uploads of the
+same `GoProjects.ipa` to three apps left a single entry, owned by the last
+app. The earlier apps' files appear to have been displaced. Unverified beyond
+that observation; give every upload a unique filename.
+
 ## Declarative Assets (`declarativeassets`, 2026-12-09)
 
 The gateway mounts the API at `/declarative-assets` (`listen_path: /api/declarative-assets`); the spec's `servers` names `/declarative-asset-service`, which answers the plain-text `404 Not Found` of an unmounted namespace. Environment credential, repeated, with a blueprints control at 200:

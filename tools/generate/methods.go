@@ -1523,6 +1523,15 @@ func buildMethod(doc *openapi3.T, spec SpecDef, opDef OperationDef, enumTypes ma
 		}
 	}
 
+	// A multipart upload the spec does not declare: see
+	// OperationDef.MultipartFile. The Go parameter is always `file`.
+	if opDef.MultipartFile != "" {
+		if op.RequestBody != nil {
+			return GoMethod{}, fmt.Errorf("%s: multipartFile is redundant: the spec now declares a requestBody — delete it from config", opDef.Name)
+		}
+		m.MultipartFields = []GoMultipartField{{Name: opDef.MultipartFile, GoName: "file", IsFile: true}}
+	}
+
 	// Config-level overrides for request/response types and expected status.
 	// Used when the spec is untyped (e.g. Jamf Classic) so the curator
 	// explicitly names the schema from definitions/. Names are spec-level

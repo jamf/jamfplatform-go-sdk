@@ -88,6 +88,15 @@ var funcMap = template.FuncMap{
 		return ", " + strings.Join(args, ", ")
 	},
 	"testExtraArgs": func(m GoMethod) string { return testQueryArgs(m, true) },
+	// testSetExtraArgs passes every query parameter at a non-zero value, so a
+	// stub can assert each one reaches the wire. The multipart test uses it:
+	// a multipart upload's query flag (FORCE_IPA_UPLOAD) is what decides
+	// whether the upload is published, so dropping it must fail a unit test.
+	"testSetExtraArgs": func(m GoMethod) string {
+		all := m
+		all.RequiredParams = m.QueryParams
+		return testQueryArgs(all, true)
+	},
 	// testZeroExtraArgs is testExtraArgs with every parameter at its zero value,
 	// required ones included — the call a requiredParams method must refuse.
 	"testZeroExtraArgs": func(m GoMethod) string { return testQueryArgs(m, false) },
@@ -793,10 +802,11 @@ func (c *Client) {{ .Name }}(ctx context.Context{{ range .PathParams }}, {{ .GoN
 // length, or the call fails with jamfplatform.ErrUnknownUploadSize before
 // anything is sent.
 {{- if .ResponseType }}
-func (c *Client) {{ .Name }}(ctx context.Context{{ range .PathParams }}, {{ .GoName }} string{{ end }}{{ range .MultipartFields }}{{ if .IsFile }}, {{ .GoName }}Filename string, {{ .GoName }} io.Reader{{ else }}, {{ .GoName }} {{ .Type }}{{ end }}{{ end }}) (*{{ .ResponseType }}, error) {
+func (c *Client) {{ .Name }}(ctx context.Context{{ range .PathParams }}, {{ .GoName }} string{{ end }}{{ range .MultipartFields }}{{ if .IsFile }}, {{ .GoName }}Filename string, {{ .GoName }} io.Reader{{ else }}, {{ .GoName }} {{ .Type }}{{ end }}{{ end }}{{ range .QueryParams }}, {{ .Go }} {{ .Type }}{{ end }}) (*{{ .ResponseType }}, error) {
 	prefix := c.transport.APIPrefix("{{ .Namespace }}", "{{ .Version }}")
 	var result {{ .ResponseType }}
 	endpoint := {{ fmtPath . }}
+{{- template "buildQueryParams" . }}
 	parts := []client.MultipartField{
 {{- range .MultipartFields }}
 {{- if .IsFile }}
@@ -812,9 +822,10 @@ func (c *Client) {{ .Name }}(ctx context.Context{{ range .PathParams }}, {{ .GoN
 	return &result, nil
 }
 {{- else }}
-func (c *Client) {{ .Name }}(ctx context.Context{{ range .PathParams }}, {{ .GoName }} string{{ end }}{{ range .MultipartFields }}{{ if .IsFile }}, {{ .GoName }}Filename string, {{ .GoName }} io.Reader{{ else }}, {{ .GoName }} {{ .Type }}{{ end }}{{ end }}) error {
+func (c *Client) {{ .Name }}(ctx context.Context{{ range .PathParams }}, {{ .GoName }} string{{ end }}{{ range .MultipartFields }}{{ if .IsFile }}, {{ .GoName }}Filename string, {{ .GoName }} io.Reader{{ else }}, {{ .GoName }} {{ .Type }}{{ end }}{{ end }}{{ range .QueryParams }}, {{ .Go }} {{ .Type }}{{ end }}) error {
 	prefix := c.transport.APIPrefix("{{ .Namespace }}", "{{ .Version }}")
 	endpoint := {{ fmtPath . }}
+{{- template "buildQueryParams" . }}
 	parts := []client.MultipartField{
 {{- range .MultipartFields }}
 {{- if .IsFile }}
@@ -1402,6 +1413,11 @@ func Test<% .Name %>(t *testing.T) {
 		if ct := r.Header.Get("Content-Type"); !strings.HasPrefix(ct, "multipart/form-data") {
 			t.Errorf("Content-Type = %q, want multipart/form-data", ct)
 		}
+		<%- range .QueryParams %>
+		if r.URL.Query().Get("<% .Spec %>") == "" {
+			t.Errorf("query param <% .Spec %> not sent")
+		}
+		<%- end %>
 		<%- if and .ResponseType .ResponseIsJSONArray %>
 		writeJSON(t, w, <% statusConst .ExpectedStatus %>, []map[string]any{{}})
 		<%- else if .ResponseType %>
@@ -1412,9 +1428,9 @@ func Test<% .Name %>(t *testing.T) {
 	})
 
 	<%- if .ResponseType %>
-	result, err := c.<% .Name %>(context.Background()<% testCallArgs . %><% testMultipartArgs . %>)
+	result, err := c.<% .Name %>(context.Background()<% testCallArgs . %><% testMultipartArgs . %><% testSetExtraArgs . %>)
 	<%- else %>
-	err := c.<% .Name %>(context.Background()<% testCallArgs . %><% testMultipartArgs . %>)
+	err := c.<% .Name %>(context.Background()<% testCallArgs . %><% testMultipartArgs . %><% testSetExtraArgs . %>)
 	<%- end %>
 	if err != nil {
 		t.Fatal(err)
