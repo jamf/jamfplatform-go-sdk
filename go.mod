@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/aws/aws-sdk-go-v2 v1.49.1
-	github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager v0.6.2
+	github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager v0.6.6
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.118.1
 	github.com/hashicorp/go-retryablehttp v0.7.8
 	golang.org/x/net v0.65.0
