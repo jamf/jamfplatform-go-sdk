@@ -180,3 +180,10 @@ type TransactionGroup struct {
 	// Transaction id.
 	TxID string `json:"txId"`
 }
+
+// TransactionPage A page of complete transactions matching the filters.
+type TransactionPage struct {
+	// Cursor for the next page; absent on the final page.
+	NextCursor   string             `json:"nextCursor"`
+	Transactions []TransactionGroup `json:"transactions"`
+}

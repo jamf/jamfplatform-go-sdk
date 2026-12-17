@@ -305,7 +305,8 @@
               "device-groups:delete": "",
               "device-groups:read": "",
               "device-groups:update": "",
-              "devices:read": ""
+              "devices:read": "",
+              "devices:update": ""
             },
             "tokenUrl": "https://{region}.api.jamfcloud.com/auth/token"
           }
@@ -423,7 +424,7 @@
     },
     "/v1/devices/group-assignment": {
       "put": {
-        "description": "Sets the group assignment of the devices with the given Security Cloud device identifiers (GUIDs) to Manual or Automatic. Automatic means the device is placed in its group by UEM Connect group sync and is available only for devices managed by a UEM connector. Setting Automatic only changes the assignment; the device is moved to its group by the next sync. Setting Manual keeps the device in its current group. Devices whose assignment cannot be set are reported in the error response, one error per device, and all other devices of the request are still updated. A request may contain at most 500 devices. Use the device lookup endpoint to find the GUIDs of a user's devices by email.\n\n**Required Permissions:** `device-groups:update`",
+        "description": "Sets the group assignment of the devices with the given Security Cloud device identifiers (GUIDs) to Manual or Automatic. Automatic means the device is placed in its group by UEM Connect group sync and is available only for devices managed by a UEM connector. Setting Automatic only changes the assignment; the device is moved to its group by the next sync. Setting Manual keeps the device in its current group. A device with Automatic group assignment cannot be moved with Move devices to a device group (`PUT /v1/devices/group`), so set it to Manual first. Devices whose assignment cannot be set are reported in the error response, one error per device, and all other devices of the request are still updated. A request may contain at most 500 devices. Use the device lookup endpoint to find the GUIDs of a user's devices by email.\n\n**Required Permissions:** `devices:update`",
         "operationId": "setDevicesGroupAssignment",
         "parameters": [
           {
@@ -491,7 +492,7 @@
         "security": [
           {
             "oauth2": [
-              "device-groups:update"
+              "devices:update"
             ]
           }
         ],
@@ -502,7 +503,7 @@
         "x-action": true,
         "x-jamf-expected-status": 204,
         "x-required-privileges": [
-          "device-groups:update"
+          "devices:update"
         ]
       }
     },

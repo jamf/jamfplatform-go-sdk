@@ -119,7 +119,7 @@ func (c *Client) CreateMobileDeviceInvitationByInvitation(ctx context.Context, i
 	return &result, nil
 }
 
-// UpdateMobileDeviceInvitationByInvitation creates a new mobile device invitation by id.
+// UpdateMobileDeviceInvitationByInvitation updates a mobile device invitation by invitation code.
 //
 // Required privileges: enrollment-invitations:update.
 //

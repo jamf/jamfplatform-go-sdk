@@ -522,7 +522,7 @@ agree.** A held row is marked `(**held**)` in its last column.
 | `testing/` file | bundle source | at |
 |---|---|---|
 | `openapi-jpapi.yaml` | `external/jpapi` | **v2508** |
-| `Classic-openapi.yaml` | `external/capi` | **v2362** |
+| `Classic-openapi.yaml` | `external/capi` | **v2709** |
 | `blueprints-api.yaml` | `external/blueprints` | **v2362** |
 | `device-groups-api.yaml` | `external/device-groups` | **v2362** |
 | `device-inventory-api.yaml` | `external/devices` | **v2362** |
@@ -534,9 +534,9 @@ agree.** A held row is marked `(**held**)` in its last column.
 | `securitycloud-categories-api.yaml` | `external/jsc-categories` | **v2362** |
 | `securitycloud-uem-connect-api.yaml` | `external/uem-connect` | **v2362** |
 | `securitycloud-enrollment-api.yaml` | `external/securitycloud-enrollment` | **v2362** |
-| `securitycloud-device-groups-api.yaml` | `external/securitycloud-devices` | **v2647** |
+| `securitycloud-device-groups-api.yaml` | `external/securitycloud-devices` | **v2709** |
 | `ai-governance-api.yaml` | `external/ai-governance` | **v2362** |
-| `audit-api.yaml` | `external/audit` | **v2362** |
+| `audit-api.yaml` | `external/audit` | **v2709** |
 | `declarative-assets-api.yaml` | `external/declarative-asset-service` | **v2647** |
 | `account-licensing-api.yaml` | `external/account-licensing` | **v2362** |
 | `account-partners-api.yaml` | `external/account-partners` | **v2362** |
@@ -591,7 +591,7 @@ carries exactly one scope).
 
 **Overlays (since 2026-12-09): one, `jamf-app-catalog`** on the `blueprints` spec — the `com.jamf.alme` component, carried ahead of the bundle and retired the day the bundle declares `JamfAppCatalogComponent`. An overlay is a tracked, in-memory spec change for something published upstream but not yet bundled; it never touches `testing/` or `api/`, fails generation when the bundle catches up, and its types are exempt from the compatibility promise. **Never name the source repository, PR, ticket or author in anything tracked** — the crosswalk is in `docs/local/internal-provenance.local.md`. Mechanism, entry criteria and retirement: [docs/STYLE.md](docs/STYLE.md#spec-overlays).
 
-**At v2647 (2026-12-03): all twenty-one specs, nothing held.** `declarative-asset-service` is newly carried as the `declarativeassets` package (seven operations, namespace `declarative-assets`; the spec's `servers` says `/declarative-asset-service`, which the gateway does not mount). `securitycloud-devices` is at v2647 (`PUT /v1/devices/group-assignment` published and whitelisted as `SetDevicesGroupAssignmentV1`; routed; `PUT /v1/devices/group` and `POST /v1/devices/lifecycle/search` now routed too); the other nineteen are byte-identical since v2580 or earlier. **Previously, at v2580 (2026-11-13):** `securitycloud-devices` is at v2580 (`POST /v1/devices/lifecycle/search` and `PUT /v1/devices/group` published and whitelisted as `SearchDevicesByEmailV1` / `MoveDevicesToGroupV1`; both unrouted at the gateway, see the disagreements table); the other nineteen are byte-identical since v2508 or earlier. **Previously, at v2508 (2026-10-22):** jpapi is at v2508 (`POST /v2/mdm/commands` published again, whitelisted as `SendMdmCommandV2`); the other nineteen are byte-identical since v2495 or earlier. **Previously, at v2495 (2026-10-21):** `account-sso` is at v2495 (six `/v1/users` operations published, unrouted, not whitelisted); `account-organization` is newly carried (six operations, now mounted).
+**At v2709 (2026-12-16): all twenty-one specs, nothing held.** `audit` gains `GET /v1/audit/transactions` (`FilterAuditTransactions`, routed); `securitycloud-devices` moves `SetDevicesGroupAssignmentV1` to `devices:update`; `capi` is a summary reword only; the other eighteen are byte-identical since v2647 or earlier. **Previously, at v2647 (2026-12-03): all twenty-one specs, nothing held.** `declarative-asset-service` is newly carried as the `declarativeassets` package (seven operations, namespace `declarative-assets`; the spec's `servers` says `/declarative-asset-service`, which the gateway does not mount). `securitycloud-devices` is at v2647 (`PUT /v1/devices/group-assignment` published and whitelisted as `SetDevicesGroupAssignmentV1`; routed; `PUT /v1/devices/group` and `POST /v1/devices/lifecycle/search` now routed too); the other nineteen are byte-identical since v2580 or earlier. **Previously, at v2580 (2026-11-13):** `securitycloud-devices` is at v2580 (`POST /v1/devices/lifecycle/search` and `PUT /v1/devices/group` published and whitelisted as `SearchDevicesByEmailV1` / `MoveDevicesToGroupV1`; both unrouted at the gateway, see the disagreements table); the other nineteen are byte-identical since v2508 or earlier. **Previously, at v2508 (2026-10-22):** jpapi is at v2508 (`POST /v2/mdm/commands` published again, whitelisted as `SendMdmCommandV2`); the other nineteen are byte-identical since v2495 or earlier. **Previously, at v2495 (2026-10-21):** `account-sso` is at v2495 (six `/v1/users` operations published, unrouted, not whitelisted); `account-organization` is newly carried (six operations, now mounted).
 
 **Previously, at v2414 (2026-10-02):** jpapi and
 compliance-benchmarks are at v2414, the other seventeen byte-identical since
@@ -790,7 +790,7 @@ Layer-by-layer diagnosis of a refusal, per-package findings and the full evidenc
 | `account` | `licensing`, `partners`, `sso`, `organization` | **organization** | four specs, one package. **US only**. The six `organization` operations (environments, tenants) take their privileges from `config.requiredPrivileges` like the rest of the package: `platform-environments:{read,create,update,delete}`, from the gateway policy (rule dated 2026-09-29). **The published permissions map does not declare that capability**, so `permissionsMapExceptions` carries four entries |
 | `declarativeassets` | `declarative-assets` | **environment** | 7 ops, from the GitOps bundle, privileges `blueprints:{read,create,delete}`. **The spec's `servers` names `/declarative-asset-service`; the gateway mounts `/declarative-assets`** (`listen_path: /api/declarative-assets`) — reported upstream, not followed from `servers`. Routed 2026-12-09 (`GET /v1/assets` 200). |
 | `aigovernance` | `ai/governance/policies` | environment | **All 12 operations are Preview** — GA expected 2027-03-03; treat shapes as less settled than elsewhere. Every method's godoc says so |
-| `audit` | `audit` | environment **only** | reachable with a credential granted `audit:read`. `ListAuditEvents` needs `since` **and** one of `actor`/`audit-source`/`audit-type`/`resource-id`, neither expressed in the signature |
+| `audit` | `audit` | environment **only** | reachable with a credential granted `audit:read`. `ListAuditEvents` and `FilterAuditTransactions` need `since` **and** one of `actor`/`audit-source`/`audit-type`/`resource-id`, neither expressed in the signature |
 
 **`account` is the documented exception to package-follows-namespace**, the
 SDK's only organization-scoped API, and **organization scope is the absence of

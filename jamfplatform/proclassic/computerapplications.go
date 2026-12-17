@@ -62,7 +62,7 @@ func (c *Client) GetComputerApplicationByApplicationVersion(ctx context.Context,
 	return &result, nil
 }
 
-// GetComputerApplicationByApplicationVersionInventory finds computer applications by name and version.
+// GetComputerApplicationByApplicationVersionInventory finds computer applications by name and version with inventory data.
 //
 // Required privileges: advanced-device-searches:read.
 //

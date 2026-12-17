@@ -31,7 +31,7 @@ func (c *Client) GetMobileDeviceConfigurationProfileByID(ctx context.Context, id
 	return &result, nil
 }
 
-// CreateMobileDeviceConfigurationProfileByID creates a new mobile device configuration profile by ID.
+// CreateMobileDeviceConfigurationProfileByID creates a new mobile device configuration profile.
 //
 // Required privileges: configuration-profiles:create.
 //
@@ -172,7 +172,7 @@ func (c *Client) GetMobileDeviceConfigurationProfileByNameSubset(ctx context.Con
 	return &result, nil
 }
 
-// CreateMobileDeviceConfigurationProfileByName creates a new mobile device configuration profile by ID.
+// CreateMobileDeviceConfigurationProfileByName creates a new mobile device configuration profile with the specified name.
 //
 // Required privileges: configuration-profiles:create.
 //

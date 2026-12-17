@@ -31,7 +31,7 @@ func (c *Client) GetLDAPServerByID(ctx context.Context, id string) (*LdapServer,
 	return &result, nil
 }
 
-// CreateLDAPServerByID creates a new LDAP server by ID.
+// CreateLDAPServerByID creates a new LDAP server.
 //
 // Required privileges: ldap-servers:create.
 //
@@ -188,7 +188,7 @@ func (c *Client) GetLDAPServerByIDUser(ctx context.Context, id string, user stri
 	return &result, nil
 }
 
-// CreateLDAPServerByName creates a new LDAP server by ID.
+// CreateLDAPServerByName creates a new LDAP server with the specified name.
 //
 // Required privileges: ldap-servers:create.
 //

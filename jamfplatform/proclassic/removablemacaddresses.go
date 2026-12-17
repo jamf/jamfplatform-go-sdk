@@ -31,7 +31,7 @@ func (c *Client) GetRemovableMacAddressByID(ctx context.Context, id string) (*Re
 	return &result, nil
 }
 
-// CreateRemovableMacAddressByID creates a new removable Mac address by ID.
+// CreateRemovableMacAddressByID creates a new removable Mac address.
 //
 // Required privileges: removable-mac-address:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListRemovableMacAddresses(ctx context.Context) (*RemovableMacAd
 	return &result, nil
 }
 
-// CreateRemovableMacAddressByName creates a new removable Mac address by ID.
+// CreateRemovableMacAddressByName creates a new removable Mac address with the specified name.
 //
 // Required privileges: removable-mac-address:create.
 //

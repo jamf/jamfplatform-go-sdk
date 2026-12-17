@@ -56,7 +56,7 @@ func (c *Client) ListInfrastructureManagers(ctx context.Context) (*Infrastructur
 	return &result, nil
 }
 
-// DeleteInfrastructureManagerByID updates an existing infrastructure manager by ID.
+// DeleteInfrastructureManagerByID deletes an infrastructure manager by ID.
 //
 // Required privileges: infrastructure-managers:delete.
 //

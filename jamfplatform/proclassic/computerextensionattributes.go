@@ -31,7 +31,7 @@ func (c *Client) GetComputerExtensionAttributeByID(ctx context.Context, id strin
 	return &result, nil
 }
 
-// CreateComputerExtensionAttributeByID creates a new computer extension attribute by ID.
+// CreateComputerExtensionAttributeByID creates a new computer extension attribute.
 //
 // Required privileges: extension-attributes:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListComputerExtensionAttributes(ctx context.Context) (*Computer
 	return &result, nil
 }
 
-// CreateComputerExtensionAttributeByName creates a new computer extension attribute by ID.
+// CreateComputerExtensionAttributeByName creates a new computer extension attribute with the specified name.
 //
 // Required privileges: extension-attributes:create.
 //

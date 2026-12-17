@@ -28,7 +28,7 @@ func (c *Client) GetAllowedFileExtensionByID(ctx context.Context, id string) (*A
 	return &result, nil
 }
 
-// CreateAllowedFileExtensionByID creates a new allowed file extension value by ID.
+// CreateAllowedFileExtensionByID creates a new allowed file extension value.
 //
 // Required privileges: allowed-file-extension:create.
 //

@@ -31,7 +31,7 @@ func (c *Client) GetMobileDeviceExtensionAttributeByID(ctx context.Context, id s
 	return &result, nil
 }
 
-// CreateMobileDeviceExtensionAttributeByID creates a new mobile device extension attribute by ID.
+// CreateMobileDeviceExtensionAttributeByID creates a new mobile device extension attribute.
 //
 // Required privileges: extension-attributes:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListMobileDeviceExtensionAttributes(ctx context.Context) (*Mobi
 	return &result, nil
 }
 
-// CreateMobileDeviceExtensionAttributeByName creates a new mobile device extension attribute by ID.
+// CreateMobileDeviceExtensionAttributeByName creates a new mobile device extension attribute with the specified name.
 //
 // Required privileges: extension-attributes:create.
 //

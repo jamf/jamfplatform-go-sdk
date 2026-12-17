@@ -31,7 +31,7 @@ func (c *Client) GetMobileDeviceGroupByID(ctx context.Context, id string) (*Mobi
 	return &result, nil
 }
 
-// CreateMobileDeviceGroupByID creates a new mobile device group by ID.
+// CreateMobileDeviceGroupByID creates a new mobile device group.
 //
 // Required privileges: device-groups:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListMobileDeviceGroups(ctx context.Context) (*MobileDeviceGroup
 	return &result, nil
 }
 
-// CreateMobileDeviceGroupByName creates a new mobile device group by ID.
+// CreateMobileDeviceGroupByName creates a new mobile device group with the specified name.
 //
 // Required privileges: device-groups:create.
 //

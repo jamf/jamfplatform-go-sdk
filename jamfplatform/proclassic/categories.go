@@ -31,7 +31,7 @@ func (c *Client) GetCategoryByID(ctx context.Context, id string) (*Category, err
 	return &result, nil
 }
 
-// CreateCategoryByID creates a new category by ID.
+// CreateCategoryByID creates a new category.
 //
 // Required privileges: categories:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListCategories(ctx context.Context) (*Categories, error) {
 	return &result, nil
 }
 
-// CreateCategoryByName creates a new category by ID.
+// CreateCategoryByName creates a new category with the specified name.
 //
 // Required privileges: categories:create.
 //

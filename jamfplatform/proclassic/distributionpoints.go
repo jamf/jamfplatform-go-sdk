@@ -31,7 +31,7 @@ func (c *Client) GetDistributionPointByID(ctx context.Context, id string) (*Dist
 	return &result, nil
 }
 
-// CreateDistributionPointByID creates a new distribution point by ID.
+// CreateDistributionPointByID creates a new distribution point.
 //
 // Required privileges: distribution-points:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListDistributionPoints(ctx context.Context) (*DistributionPoint
 	return &result, nil
 }
 
-// CreateDistributionPointByName creates a new distribution point by ID.
+// CreateDistributionPointByName creates a new distribution point with the specified name.
 //
 // Required privileges: distribution-points:create.
 //

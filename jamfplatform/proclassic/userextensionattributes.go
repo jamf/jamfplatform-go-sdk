@@ -31,7 +31,7 @@ func (c *Client) GetUserExtensionAttributeByID(ctx context.Context, id string) (
 	return &result, nil
 }
 
-// CreateUserExtensionAttributeByID creates a new user extension attribute by ID.
+// CreateUserExtensionAttributeByID creates a new user extension attribute.
 //
 // Required privileges: user-extension-attributes:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListUserExtensionAttributes(ctx context.Context) (*UserExtensio
 	return &result, nil
 }
 
-// CreateUserExtensionAttributeByName creates a new user extension attribute by ID.
+// CreateUserExtensionAttributeByName creates a new user extension attribute with the specified name.
 //
 // Required privileges: user-extension-attributes:create.
 //

@@ -136,7 +136,7 @@ func (c *Client) UpdateAdvancedMobileDeviceSearchByName(ctx context.Context, nam
 	return nil
 }
 
-// CreateAdvancedMobileDeviceSearchByName creates a new advanced mobile device search.
+// CreateAdvancedMobileDeviceSearchByName creates a new advanced mobile device search with the specified name.
 //
 // Required privileges: advanced-device-searches:create.
 //

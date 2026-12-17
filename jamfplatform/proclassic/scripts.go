@@ -31,7 +31,7 @@ func (c *Client) GetScriptByID(ctx context.Context, id string) (*Script, error) 
 	return &result, nil
 }
 
-// CreateScriptByID creates a new script by ID.
+// CreateScriptByID creates a new script.
 //
 // Required privileges: scripts:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListScripts(ctx context.Context) (*Scripts, error) {
 	return &result, nil
 }
 
-// CreateScriptByName creates a new script by ID.
+// CreateScriptByName creates a new script with the specified name.
 //
 // Required privileges: scripts:create.
 //

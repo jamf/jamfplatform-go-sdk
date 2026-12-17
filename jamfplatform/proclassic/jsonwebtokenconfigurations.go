@@ -28,7 +28,7 @@ func (c *Client) GetJsonWebTokenConfigurationByID(ctx context.Context, id string
 	return &result, nil
 }
 
-// CreateJsonWebTokenConfigurationByID creates a new JSON Web Token configuration by ID.
+// CreateJsonWebTokenConfigurationByID creates a new JSON Web Token configuration.
 //
 // Required privileges: json-web-token-configuration:create.
 //

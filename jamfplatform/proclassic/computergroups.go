@@ -31,7 +31,7 @@ func (c *Client) GetComputerGroupByID(ctx context.Context, id string) (*Computer
 	return &result, nil
 }
 
-// CreateComputerGroupByID creates a new computer group by ID.
+// CreateComputerGroupByID creates a new computer group.
 //
 // Required privileges: device-groups:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListComputerGroups(ctx context.Context) (*ComputerGroups, error
 	return &result, nil
 }
 
-// CreateComputerGroupByName creates a new computer group by ID.
+// CreateComputerGroupByName creates a new computer group with the specified name.
 //
 // Required privileges: device-groups:create.
 //

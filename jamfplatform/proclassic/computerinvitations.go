@@ -72,7 +72,7 @@ func (c *Client) ListComputerInvitations(ctx context.Context) (*ComputerInvitati
 	return &result, nil
 }
 
-// DeleteComputerInvitationByInvitation deletes a computer invitation by invitation.
+// DeleteComputerInvitationByInvitation deletes a computer invitation by invitation code.
 //
 // Required privileges: enrollment-invitations:delete.
 //
@@ -87,7 +87,7 @@ func (c *Client) DeleteComputerInvitationByInvitation(ctx context.Context, invit
 	return nil
 }
 
-// GetComputerInvitationByInvitation finds computer invitations by invitation.
+// GetComputerInvitationByInvitation finds computer invitations by invitation code.
 //
 // Required privileges: enrollment-invitations:read.
 //
@@ -103,7 +103,7 @@ func (c *Client) GetComputerInvitationByInvitation(ctx context.Context, invitati
 	return &result, nil
 }
 
-// CreateComputerInvitationByInvitation creates a new computer invitation by invitation.
+// CreateComputerInvitationByInvitation creates a new computer invitation by invitation code.
 //
 // Required privileges: enrollment-invitations:create.
 //
@@ -119,7 +119,7 @@ func (c *Client) CreateComputerInvitationByInvitation(ctx context.Context, invit
 	return &result, nil
 }
 
-// GetComputerInvitationByName finds computer invitations by invitation.
+// GetComputerInvitationByName finds computer invitations by name.
 //
 // Required privileges: enrollment-invitations:read.
 //
@@ -135,7 +135,7 @@ func (c *Client) GetComputerInvitationByName(ctx context.Context, name string) (
 	return &result, nil
 }
 
-// CreateComputerInvitationByName creates a new computer invitation by invitation.
+// CreateComputerInvitationByName creates a new computer invitation with the specified name.
 //
 // Required privileges: enrollment-invitations:create.
 //
@@ -151,7 +151,7 @@ func (c *Client) CreateComputerInvitationByName(ctx context.Context, name string
 	return &result, nil
 }
 
-// DeleteComputerInvitationByName deletes a computer invitation by invitation.
+// DeleteComputerInvitationByName deletes a computer invitation by name.
 //
 // Required privileges: enrollment-invitations:delete.
 //

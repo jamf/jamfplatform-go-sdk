@@ -153,7 +153,7 @@ func (c *Client) ListMobileDeviceProvisioningProfiles(ctx context.Context) (*Mob
 	return &result, nil
 }
 
-// CreateMobileDeviceProvisioningProfileByName creates a mobile device provisioning profiles by name.
+// CreateMobileDeviceProvisioningProfileByName creates a mobile device provisioning profiles with the specified name.
 //
 // Required privileges: provisioning-profiles:create.
 //
@@ -217,7 +217,7 @@ func (c *Client) UpdateMobileDeviceProvisioningProfileByUUID(ctx context.Context
 	return &result, nil
 }
 
-// GetMobileDeviceProvisioningProfileByIDSubset finds a mobile device provisioning profiles by id.
+// GetMobileDeviceProvisioningProfileByIDSubset finds a subset of data for a mobile device provisioning profile by ID.
 //
 // Required privileges: provisioning-profiles:read.
 //
