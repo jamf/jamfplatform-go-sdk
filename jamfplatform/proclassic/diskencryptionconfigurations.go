@@ -31,7 +31,7 @@ func (c *Client) GetDiskEncryptionConfigurationByID(ctx context.Context, id stri
 	return &result, nil
 }
 
-// CreateDiskEncryptionConfigurationByID creates a new disk encryption configuration by ID.
+// CreateDiskEncryptionConfigurationByID creates a new disk encryption configuration.
 //
 // Required privileges: disk-encryption-configurations:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListDiskEncryptionConfigurations(ctx context.Context) (*DiskEnc
 	return &result, nil
 }
 
-// CreateDiskEncryptionConfigurationByName creates a new disk encryption configuration by ID.
+// CreateDiskEncryptionConfigurationByName creates a new disk encryption configuration with the specified name.
 //
 // Required privileges: disk-encryption-configurations:create.
 //

@@ -31,7 +31,7 @@ func (c *Client) GetIBeaconByID(ctx context.Context, id string) (*Ibeacon, error
 	return &result, nil
 }
 
-// CreateIBeaconByID creates a new iBeacon region by ID.
+// CreateIBeaconByID creates a new iBeacon region.
 //
 // Required privileges: ibeacon:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListIBeacons(ctx context.Context) (*Ibeacons, error) {
 	return &result, nil
 }
 
-// CreateIBeaconByName creates a new iBeacon region by ID.
+// CreateIBeaconByName creates a new iBeacon region with the specified name.
 //
 // Required privileges: ibeacon:create.
 //

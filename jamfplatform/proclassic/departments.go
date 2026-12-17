@@ -31,7 +31,7 @@ func (c *Client) GetDepartmentByID(ctx context.Context, id string) (*Department,
 	return &result, nil
 }
 
-// CreateDepartmentByID creates a new department by ID.
+// CreateDepartmentByID creates a new department.
 //
 // Required privileges: departments:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListDepartments(ctx context.Context) (*Departments, error) {
 	return &result, nil
 }
 
-// CreateDepartmentByName creates a new department by ID.
+// CreateDepartmentByName creates a new department with the specified name.
 //
 // Required privileges: departments:create.
 //

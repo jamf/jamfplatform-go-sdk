@@ -136,7 +136,7 @@ func (c *Client) ListBuildings(ctx context.Context) (*Buildings, error) {
 	return &result, nil
 }
 
-// CreateBuildingByName creates a new building.
+// CreateBuildingByName creates a new building with the specified name.
 //
 // Required privileges: buildings:create.
 //

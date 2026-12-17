@@ -31,7 +31,7 @@ func (c *Client) GetMobileDeviceApplicationByID(ctx context.Context, id string) 
 	return &result, nil
 }
 
-// CreateMobileDeviceApplicationByID creates a new mobile device application by ID.
+// CreateMobileDeviceApplicationByID creates a new mobile device application.
 //
 // Required privileges: applications:create.
 //
@@ -267,7 +267,7 @@ func (c *Client) GetMobileDeviceApplicationByNameSubset(ctx context.Context, nam
 	return &result, nil
 }
 
-// CreateMobileDeviceApplicationByName creates a new mobile device application by ID.
+// CreateMobileDeviceApplicationByName creates a new mobile device application with the specified name.
 //
 // Required privileges: applications:create.
 //

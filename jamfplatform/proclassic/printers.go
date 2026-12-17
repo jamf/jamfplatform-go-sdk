@@ -31,7 +31,7 @@ func (c *Client) GetPrinterByID(ctx context.Context, id string) (*Printer, error
 	return &result, nil
 }
 
-// CreatePrinterByID creates a new printer by ID.
+// CreatePrinterByID creates a new printer.
 //
 // Required privileges: printers:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListPrinters(ctx context.Context) (*Printers, error) {
 	return &result, nil
 }
 
-// CreatePrinterByName creates a new printer by ID.
+// CreatePrinterByName creates a new printer with the specified name.
 //
 // Required privileges: printers:create.
 //

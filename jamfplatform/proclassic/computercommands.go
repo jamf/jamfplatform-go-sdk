@@ -130,7 +130,7 @@ func (c *Client) CreateComputerCommandByCommand(ctx context.Context, command str
 	return &result, nil
 }
 
-// GetComputerCommandsByCommand finds all computer commands by name.
+// GetComputerCommandsByCommand finds all computer commands for a specified command.
 //
 // Required privileges: device-actions:read.
 //
@@ -150,7 +150,7 @@ func (c *Client) GetComputerCommandsByCommand(ctx context.Context, command strin
 	return &result, nil
 }
 
-// GetComputerCommandsByStatus finds a computer command by UUID.
+// GetComputerCommandsByStatus finds the status of a computer command by UUID.
 //
 // Required privileges: device-actions:read.
 //

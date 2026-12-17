@@ -92,7 +92,7 @@ func (c *Client) GetMobileDeviceByMacAddress(ctx context.Context, macAddress str
 	return &result, nil
 }
 
-// CreateMobileDeviceByID creates a new mobile device by ID.
+// CreateMobileDeviceByID creates a new mobile device.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -313,7 +313,7 @@ func (c *Client) GetMobileDeviceByMatch(ctx context.Context, match string) (*Mob
 	return &result, nil
 }
 
-// CreateMobileDeviceByName creates a new mobile device by ID.
+// CreateMobileDeviceByName creates a new mobile device with the specified name.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -329,7 +329,7 @@ func (c *Client) CreateMobileDeviceByName(ctx context.Context, name string, requ
 	return nil
 }
 
-// CreateMobileDeviceBySerialNumber creates a new mobile device by ID.
+// CreateMobileDeviceBySerialNumber creates a new mobile device by serial number.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -345,7 +345,7 @@ func (c *Client) CreateMobileDeviceBySerialNumber(ctx context.Context, serialNum
 	return nil
 }
 
-// CreateMobileDeviceByMacAddress creates a new mobile device by ID.
+// CreateMobileDeviceByMacAddress creates a new mobile device by MAC address.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -361,7 +361,7 @@ func (c *Client) CreateMobileDeviceByMacAddress(ctx context.Context, macaddress 
 	return nil
 }
 
-// CreateMobileDeviceByUDID creates a new mobile device by ID.
+// CreateMobileDeviceByUDID creates a new mobile device by UDID.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.

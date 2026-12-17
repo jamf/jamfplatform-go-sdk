@@ -31,7 +31,7 @@ func (c *Client) GetMacApplicationByID(ctx context.Context, id string) (*MacAppl
 	return &result, nil
 }
 
-// CreateMacApplicationByID creates a new mac application by ID.
+// CreateMacApplicationByID creates a new mac application.
 //
 // Required privileges: applications:create.
 //
@@ -172,7 +172,7 @@ func (c *Client) GetMacApplicationByNameSubset(ctx context.Context, name string,
 	return &result, nil
 }
 
-// CreateMacApplicationByName creates a new mac application by ID.
+// CreateMacApplicationByName creates a new mac application with the specified name.
 //
 // Required privileges: applications:create.
 //

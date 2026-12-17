@@ -38,7 +38,7 @@ func (c *Client) MoveDevicesToGroupV1(ctx context.Context, request *MoveDevicesT
 
 // SetDevicesGroupAssignmentV1 set the group assignment of devices.
 //
-// Required privileges: device-groups:update.
+// Required privileges: devices:update.
 func (c *Client) SetDevicesGroupAssignmentV1(ctx context.Context, request *SetDevicesGroupAssignmentRequest) error {
 	prefix := c.transport.APIPrefix("securitycloud", "v1")
 	endpoint := prefix + "/devices/group-assignment"

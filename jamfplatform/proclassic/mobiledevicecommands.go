@@ -31,7 +31,7 @@ func (c *Client) GetMobileDeviceCommandByUUID(ctx context.Context, uuid string) 
 	return &result, nil
 }
 
-// IssueMobileDeviceCommand creates a new mobile device command.
+// IssueMobileDeviceCommand creates a new mobile device command from the request body.
 //
 // Required privileges: destructive-device-actions:execute, devices:create.
 // All of them are required, not alternatives.
@@ -95,7 +95,7 @@ func (c *Client) GetMobileDeviceCommandByCommand(ctx context.Context, command st
 	return &result, nil
 }
 
-// CreateMobileDeviceCommandByCommandID creates a new mobile device command.
+// CreateMobileDeviceCommandByCommandID creates a new mobile device command for devices by ID.
 //
 // Required privileges: destructive-device-actions:execute.
 //
@@ -128,7 +128,7 @@ func (c *Client) CreateMobileDeviceCommandByCommandID(ctx context.Context, comma
 	return &result, nil
 }
 
-// CreateMobileDeviceCommandByCommand creates a new mobile device command.
+// CreateMobileDeviceCommandByCommand creates a new mobile device command for a specified command.
 //
 // Required privileges: destructive-device-actions:execute.
 //
@@ -159,7 +159,7 @@ func (c *Client) CreateMobileDeviceCommandByCommand(ctx context.Context, command
 	return &result, nil
 }
 
-// CreateMobileDeviceCommandWithParameterByIDList creates a new mobile device command.
+// CreateMobileDeviceCommandWithParameterByIDList creates a new mobile device command with a parameter for devices by ID.
 //
 // Required privileges: device-actions:execute.
 //
@@ -186,7 +186,7 @@ func (c *Client) CreateMobileDeviceCommandWithParameterByIDList(ctx context.Cont
 	return &result, nil
 }
 
-// CreateMobileDeviceCommandWithParameterVersionByIDList creates a new mobile device command.
+// CreateMobileDeviceCommandWithParameterVersionByIDList creates a new mobile device command with a parameter and version for devices by ID.
 //
 // Required privileges: device-actions:execute.
 //
@@ -214,7 +214,7 @@ func (c *Client) CreateMobileDeviceCommandWithParameterVersionByIDList(ctx conte
 	return &result, nil
 }
 
-// CreateMobileDeviceCommandByName creates a new mobile device command.
+// CreateMobileDeviceCommandByName creates a new mobile device command with the specified name.
 //
 // Required privileges: destructive-device-actions:execute.
 //

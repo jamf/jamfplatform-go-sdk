@@ -114,6 +114,42 @@ func TestListAuditSources_NotFound(t *testing.T) {
 	}
 }
 
+func TestFilterAuditTransactions(t *testing.T) {
+	c, mux := testServerWithOpts(t, WithTenantID("t-test"))
+	// Two pages, so the walk is actually exercised: the handler hands out a
+	// cursor on the first call and withholds one on the second. A single-page
+	// stub would pass even if the generated method ignored the cursor entirely.
+	mux.HandleFunc("/audit/v1/audit/transactions", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Errorf("method = %s, want GET", r.Method)
+		}
+		if !r.URL.Query().Has("since") {
+			t.Errorf("required query param since not sent: %q", r.URL.RawQuery)
+		}
+		switch r.URL.Query().Get("cursor") {
+		case "":
+			writeJSON(t, w, http.StatusOK, map[string]any{
+				"transactions": []map[string]any{{}},
+				"nextCursor":   "page-2",
+			})
+		case "page-2":
+			writeJSON(t, w, http.StatusOK, map[string]any{
+				"transactions": []map[string]any{{}},
+			})
+		default:
+			t.Errorf("unexpected cursor %q", r.URL.Query().Get("cursor"))
+		}
+	})
+
+	results, err := c.FilterAuditTransactions(context.Background(), "", "", "", nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 2 {
+		t.Fatalf("len = %d, want 2", len(results))
+	}
+}
+
 func TestGetTransactionTimeline(t *testing.T) {
 	c, mux := testServerWithOpts(t, WithTenantID("t-test"))
 	mux.HandleFunc("/audit/v1/audit/transactions/test-id", func(w http.ResponseWriter, r *http.Request) {

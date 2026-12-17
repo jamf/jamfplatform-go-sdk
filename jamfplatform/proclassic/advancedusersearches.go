@@ -31,7 +31,7 @@ func (c *Client) GetAdvancedUserSearchByID(ctx context.Context, id string) (*Adv
 	return &result, nil
 }
 
-// CreateAdvancedUserSearchByID creates a new advanced user search by ID.
+// CreateAdvancedUserSearchByID creates a new advanced user search.
 //
 // Required privileges: advanced-user-searches:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) UpdateAdvancedUserSearchByName(ctx context.Context, name string
 	return nil
 }
 
-// CreateAdvancedUserSearchByName creates a new advanced user search by ID.
+// CreateAdvancedUserSearchByName creates a new advanced user search with the specified name.
 //
 // Required privileges: advanced-user-searches:create.
 //

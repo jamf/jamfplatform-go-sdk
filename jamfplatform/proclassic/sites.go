@@ -31,7 +31,7 @@ func (c *Client) GetSiteByID(ctx context.Context, id string) (*Site, error) {
 	return &result, nil
 }
 
-// CreateSiteByID creates a new site by ID.
+// CreateSiteByID creates a new site.
 //
 // Required privileges: sites:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListSites(ctx context.Context) (*Sites, error) {
 	return &result, nil
 }
 
-// CreateSiteByName creates a new site by ID.
+// CreateSiteByName creates a new site with the specified name.
 //
 // Required privileges: sites:create.
 //

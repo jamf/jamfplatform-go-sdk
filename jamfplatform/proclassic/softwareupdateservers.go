@@ -31,7 +31,7 @@ func (c *Client) GetSoftwareUpdateServerByID(ctx context.Context, id string) (*S
 	return &result, nil
 }
 
-// CreateSoftwareUpdateServerByID creates a new software update server by ID.
+// CreateSoftwareUpdateServerByID creates a new software update server.
 //
 // Required privileges: software-update-servers:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListSoftwareUpdateServers(ctx context.Context) (*SoftwareUpdate
 	return &result, nil
 }
 
-// CreateSoftwareUpdateServerByName creates a new software update server by ID.
+// CreateSoftwareUpdateServerByName creates a new software update server with the specified name.
 //
 // Required privileges: software-update-servers:create.
 //

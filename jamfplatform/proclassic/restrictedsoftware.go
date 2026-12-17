@@ -31,7 +31,7 @@ func (c *Client) GetRestrictedSoftwareByID(ctx context.Context, id string) (*Res
 	return &result, nil
 }
 
-// CreateRestrictedSoftwareByID creates a new restricted software by ID.
+// CreateRestrictedSoftwareByID creates a new restricted software.
 //
 // Required privileges: restricted-software:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListRestrictedSoftware(ctx context.Context) (*RestrictedSoftwar
 	return &result, nil
 }
 
-// CreateRestrictedSoftwareByName creates a new restricted software by ID.
+// CreateRestrictedSoftwareByName creates a new restricted software with the specified name.
 //
 // Required privileges: restricted-software:create.
 //

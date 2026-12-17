@@ -268,3 +268,75 @@ func TestAcceptance_AuditReads(t *testing.T) {
 		t.Logf("resource %s has %d transactions in its lineage", resourceID, len(lineage))
 	}
 }
+
+// TestAcceptance_AuditFilterTransactions covers FilterAuditTransactions
+// (GET /v1/audit/transactions, new in bundle v2709). It is the transaction-level
+// counterpart of ListAuditEvents: the filters are matched against a
+// transaction's events together, so a query naming an actor and an event type
+// finds transactions where those are recorded on different events.
+//
+// The spec says at least one of actor, audit-source, audit-type or resource-id
+// is required, and that `since` always is. Neither is expressed in the generated
+// signature, so the refusal is pinned here as ListAuditEvents' is.
+func TestAcceptance_AuditFilterTransactions(t *testing.T) {
+	a := audit.New(accEnvClient(t))
+	ctx := context.Background()
+	since := auditWindowStart
+
+	sources, err := a.ListAuditSources(ctx, since)
+	if err != nil {
+		if auditGrantMissing(t, "ListAuditSources", err) {
+			t.Skip("Skipping: this credential is not granted audit:read")
+		}
+		t.Fatalf("ListAuditSources: %v", err)
+	}
+	if len(sources) == 0 {
+		t.Skip("no audit sources on this environment, so there is no required filter value to query with")
+	}
+	// The gateway source emits an event per request, so walking it from the
+	// window start takes over a minute on a busy environment. Prefer any other
+	// source; the walk is the same code.
+	source := sources[0].Source
+	for _, s := range sources {
+		if s.Source != "api-gateway" {
+			source = s.Source
+			break
+		}
+	}
+
+	// No filter at all: refused before any search runs.
+	_, err = a.FilterAuditTransactions(ctx, since, "", "", nil, nil, nil)
+	var apiErr *jamfplatform.APIResponseError
+	if !errors.As(err, &apiErr) || !apiErr.HasStatus(400) {
+		t.Fatalf("FilterAuditTransactions with no filter: want a 400, got %v", err)
+	}
+	var coded bool
+	for _, d := range apiErr.Details() {
+		if d.Code == "MISSING_REQUIRED_FILTER" {
+			coded = true
+		}
+	}
+	if !coded {
+		t.Errorf("no filter: want code MISSING_REQUIRED_FILTER, got %s", apiErr.Summary())
+	}
+
+	txs, err := a.FilterAuditTransactions(ctx, since, "", "", []string{source}, nil, nil)
+	if err != nil {
+		t.Fatalf("FilterAuditTransactions(source=%s): %v", source, err)
+	}
+	t.Logf("%d transactions from source %q since %s", len(txs), source, since)
+
+	seen := map[string]bool{}
+	for _, tx := range txs {
+		if tx.TxID == "" {
+			t.Errorf("transaction with an empty txId: %+v", tx)
+		}
+		if len(tx.Events) == 0 {
+			t.Errorf("transaction %s carries no events; the endpoint returns complete transactions", tx.TxID)
+		}
+		if seen[tx.TxID] {
+			t.Errorf("transaction %s returned twice by one walk", tx.TxID)
+		}
+		seen[tx.TxID] = true
+	}
+}

@@ -11361,6 +11361,20 @@
           ]
         },
         {
+          "op": "GET /v1/audit/transactions",
+          "name": "FilterAuditTransactions",
+          "pagination": "cursor",
+          "resultsField": "transactions",
+          "params": [
+            "since",
+            "until",
+            "actor",
+            "audit-source:[]string",
+            "audit-type:[]string",
+            "resource-id:[]string"
+          ]
+        },
+        {
           "op": "GET /v1/audit/transactions/{txId}",
           "name": "GetTransactionTimeline"
         }

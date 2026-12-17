@@ -31,7 +31,7 @@ func (c *Client) GetEbookByID(ctx context.Context, id string) (*Ebook, error) {
 	return &result, nil
 }
 
-// CreateEbookByID creates a new ebook by ID.
+// CreateEbookByID creates a new ebook.
 //
 // Required privileges: ebooks:create.
 //
@@ -154,7 +154,7 @@ func (c *Client) GetEbookByIDSubset(ctx context.Context, id string, subset strin
 	return &result, nil
 }
 
-// CreateEbookByName creates a new ebook by ID.
+// CreateEbookByName creates a new ebook with the specified name.
 //
 // Required privileges: ebooks:create.
 //

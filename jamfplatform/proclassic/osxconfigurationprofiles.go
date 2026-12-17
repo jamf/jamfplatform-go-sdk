@@ -31,7 +31,7 @@ func (c *Client) GetOSXConfigurationProfileByID(ctx context.Context, id string) 
 	return &result, nil
 }
 
-// CreateOSXConfigurationProfileByID creates a new OS X configuration profile by ID.
+// CreateOSXConfigurationProfileByID creates a new OS X configuration profile.
 //
 // Required privileges: configuration-profiles:create.
 //
@@ -172,7 +172,7 @@ func (c *Client) GetOsxConfigurationProfileByNameSubset(ctx context.Context, nam
 	return &result, nil
 }
 
-// CreateOSXConfigurationProfileByName creates a new OS X configuration profile by ID.
+// CreateOSXConfigurationProfileByName creates a new OS X configuration profile with the specified name.
 //
 // Required privileges: configuration-profiles:create.
 //

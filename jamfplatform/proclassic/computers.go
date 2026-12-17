@@ -43,7 +43,7 @@ func (c *Client) DeleteComputerByID(ctx context.Context, id string) error {
 	return nil
 }
 
-// MatchComputers searches for computers that match the provided parameter.
+// MatchComputers searches for computers matching a simple search term.
 //
 // Deprecated: this endpoint is marked deprecated in the Jamf API spec (deprecation-date: 2025-02-11) and may be removed in a future release.
 //
@@ -62,7 +62,7 @@ func (c *Client) MatchComputers(ctx context.Context, match string) (*Computers, 
 	return &result, nil
 }
 
-// MatchComputersByName searches for computers that match the provided name parameter.
+// MatchComputersByName searches for computers by name.
 //
 // Deprecated: this endpoint is marked deprecated in the Jamf API spec (deprecation-date: 2025-02-11) and may be removed in a future release.
 //
@@ -80,7 +80,7 @@ func (c *Client) MatchComputersByName(ctx context.Context, matchName string) (*C
 	return &result, nil
 }
 
-// CreateComputerByName creates a computer.
+// CreateComputerByName creates a computer with the specified name.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -96,7 +96,7 @@ func (c *Client) CreateComputerByName(ctx context.Context, name string, request 
 	return nil
 }
 
-// CreateComputerBySerialNumber creates a computer.
+// CreateComputerBySerialNumber creates a computer by serial number.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -112,7 +112,7 @@ func (c *Client) CreateComputerBySerialNumber(ctx context.Context, serialNumber 
 	return nil
 }
 
-// CreateComputerByMacAddress creates a computer.
+// CreateComputerByMacAddress creates a computer by MAC address.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.
@@ -128,7 +128,7 @@ func (c *Client) CreateComputerByMacAddress(ctx context.Context, macaddress stri
 	return nil
 }
 
-// CreateComputerByUDID creates a computer.
+// CreateComputerByUDID creates a computer by UDID.
 //
 // Required privileges: devices:create, users:create.
 // All of them are required, not alternatives.

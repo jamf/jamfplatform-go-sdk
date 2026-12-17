@@ -136,7 +136,7 @@ func (c *Client) UpdateAdvancedComputerSearchByName(ctx context.Context, name st
 	return nil
 }
 
-// CreateAdvancedComputerSearchByName creates a new advanced computer search.
+// CreateAdvancedComputerSearchByName creates a new advanced computer search with the specified name.
 //
 // Required privileges: advanced-device-searches:create.
 //

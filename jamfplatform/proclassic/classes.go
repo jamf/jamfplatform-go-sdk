@@ -31,7 +31,7 @@ func (c *Client) GetClassByID(ctx context.Context, id string) (*Class, error) {
 	return &result, nil
 }
 
-// CreateClassByID creates a new class by ID.
+// CreateClassByID creates a new class.
 //
 // Required privileges: classes:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListClasses(ctx context.Context) (*Classes, error) {
 	return &result, nil
 }
 
-// CreateClassByName creates a new class by ID.
+// CreateClassByName creates a new class with the specified name.
 //
 // Required privileges: classes:create.
 //

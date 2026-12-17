@@ -31,7 +31,7 @@ func (c *Client) GetNetworkSegmentByID(ctx context.Context, id string) (*Network
 	return &result, nil
 }
 
-// CreateNetworkSegmentByID creates a new network segment by ID.
+// CreateNetworkSegmentByID creates a new network segment.
 //
 // Required privileges: network-segments:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListNetworkSegments(ctx context.Context) (*NetworkSegments, err
 	return &result, nil
 }
 
-// CreateNetworkSegmentByName creates a new network segment by ID.
+// CreateNetworkSegmentByName creates a new network segment with the specified name.
 //
 // Required privileges: network-segments:create.
 //

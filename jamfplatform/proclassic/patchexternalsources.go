@@ -31,7 +31,7 @@ func (c *Client) GetPatchExternalSourceByID(ctx context.Context, id string) (*Pa
 	return &result, nil
 }
 
-// CreatePatchExternalSourceByID create a new patch external source by ID.
+// CreatePatchExternalSourceByID create a new patch external source.
 //
 // Required privileges: patch-external-source:create.
 //
@@ -106,7 +106,7 @@ func (c *Client) ListPatchExternalSources(ctx context.Context) (*PatchExternalSo
 	return &result, nil
 }
 
-// CreatePatchExternalSourceByName create a new patch external source by name.
+// CreatePatchExternalSourceByName create a new patch external source with the specified name.
 //
 // Required privileges: patch-external-source:create.
 //
@@ -137,7 +137,7 @@ func (c *Client) UpdatePatchExternalSourceByName(ctx context.Context, name strin
 	return nil
 }
 
-// DeletePatchExternalSourceByName deletes a patch external source by ID.
+// DeletePatchExternalSourceByName deletes a patch external source by name.
 //
 // Required privileges: patch-external-source:delete.
 //

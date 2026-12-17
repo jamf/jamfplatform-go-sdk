@@ -134,6 +134,59 @@ func (c *Client) ListAuditSources(ctx context.Context, since string) ([]AuditSou
 	return result, nil
 }
 
+// FilterAuditTransactions filter audit transactions.
+//
+// Required privileges: audit:read.
+//
+// Parameters:
+//   - since: Inclusive lower bound on event time (ISO-8601, required).
+//   - until: Inclusive upper bound on event time (ISO-8601); defaults to now.
+//   - actor: Actor id to filter by. The `|` in auth0 identifiers must be URI-encoded as `%7C`. Can be combined
+//     with any `audit-source`.
+//   - auditSource: Event sources to include (comma-separated, max 50).
+//   - auditType: Event types to include (comma-separated, max 50). Supports trailing wildcards like `blueprint.*`.
+//   - resourceID: Resource ids to include (comma-separated, max 50).
+func (c *Client) FilterAuditTransactions(ctx context.Context, since string, until string, actor string, auditSource []string, auditType []string, resourceID []string) ([]TransactionGroup, error) {
+	prefix := c.transport.APIPrefix("audit", "v1")
+	return client.ListAllCursorPages(ctx, 100, func(ctx context.Context, cursor string, pageSize int) ([]TransactionGroup, string, error) {
+		params := url.Values{}
+		params.Set("page-size", strconv.Itoa(pageSize))
+		if cursor != "" {
+			params.Set("cursor", cursor)
+		}
+		params.Set("since", since)
+		if until != "" {
+			params.Set("until", until)
+		}
+		if actor != "" {
+			params.Set("actor", actor)
+		}
+		if len(auditSource) > 0 {
+			params.Set("audit-source", strings.Join(auditSource, ","))
+		}
+		if len(auditType) > 0 {
+			params.Set("audit-type", strings.Join(auditType, ","))
+		}
+		if len(resourceID) > 0 {
+			params.Set("resource-id", strings.Join(resourceID, ","))
+		}
+
+		endpoint := prefix + "/audit/transactions"
+		if encoded := params.Encode(); encoded != "" {
+			endpoint += "?" + encoded
+		}
+
+		var result struct {
+			Results    []TransactionGroup `json:"transactions"`
+			NextCursor string             `json:"nextCursor"`
+		}
+		if err := c.transport.Do(ctx, http.MethodGet, endpoint, nil, &result); err != nil {
+			return nil, "", err
+		}
+		return result.Results, result.NextCursor, nil
+	})
+}
+
 // GetTransactionTimeline get transaction timeline.
 //
 // Required privileges: audit:read.

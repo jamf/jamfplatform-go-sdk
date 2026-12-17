@@ -31,7 +31,7 @@ func (c *Client) GetDockItemByID(ctx context.Context, id string) (*DockItem, err
 	return &result, nil
 }
 
-// CreateDockItemByID creates a new dock item by ID.
+// CreateDockItemByID creates a new dock item.
 //
 // Required privileges: dock-items:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListDockItems(ctx context.Context) (*DockItems, error) {
 	return &result, nil
 }
 
-// CreateDockItemByName creates a new dock item by ID.
+// CreateDockItemByName creates a new dock item with the specified name.
 //
 // Required privileges: dock-items:create.
 //

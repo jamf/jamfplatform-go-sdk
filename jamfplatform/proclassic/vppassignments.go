@@ -28,7 +28,7 @@ func (c *Client) GetVPPAssignmentByID(ctx context.Context, id string) (*VppAssig
 	return &result, nil
 }
 
-// CreateVPPAssignmentByID creates a new VPP assignment by ID.
+// CreateVPPAssignmentByID creates a new VPP assignment.
 //
 // Required privileges: volume-purchasing-locations:create.
 //

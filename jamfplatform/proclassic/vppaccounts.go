@@ -28,7 +28,7 @@ func (c *Client) GetVPPAccountByID(ctx context.Context, id string) (*VppAccount,
 	return &result, nil
 }
 
-// CreateVPPAccountByID creates a new VPP account by ID.
+// CreateVPPAccountByID creates a new VPP account.
 //
 // Required privileges: volume-purchasing-locations:create.
 //

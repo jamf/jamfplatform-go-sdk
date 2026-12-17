@@ -4861,6 +4861,28 @@ is synthesised**, deliberately: the nearest candidate is `auditSource`, an open
 string whose own description says "e.g. `api-gateway`, `blueprints`, `ai-policy`",
 so any mapping would rot the first time a new source appears.
 
+### Audit transactions filter is routed and enforces its documented contract (2026-12-17)
+
+`GET /audit/v1/audit/transactions` (`FilterAuditTransactions`, published at
+v2709), on an EU environment credential granted `audit:read`, with
+`GET /blueprints/v1/blueprints` at 200 and `GET /audit/v1/bogus-xyz` at
+`403 BAD_PERMISSIONS` in the same invocation:
+
+| request | result |
+|---|---|
+| `since` + `audit-source=api-gateway`, `page-size=2` | **200** `{"transactions":[{"txId":…,"events":[…]}],…}` |
+| `since` only | **400** `MISSING_REQUIRED_FILTER` "At least one of actor, audit-source, audit-type, resource-id is required" |
+| `audit-source` only | **400** `MISSING_REQUIRED_PARAMETER`, field `since` |
+| `cursor=bogus` | **400** `INVALID_CURSOR`, field `cursor` |
+
+So both refusals match `GET /v1/audit`'s, and the signature expresses neither.
+A walk of the `blueprints` source since 2026-08-01 returned 107 transactions
+with no repeated `txId`; a walk of `api-gateway` returned 53,363, which takes
+over a minute, so `TestAcceptance_AuditFilterTransactions` prefers a non-gateway
+source. The `503 QUERY_TIMEOUT` / `QUERY_CAPACITY` responses the spec declares
+were not provoked. An organization credential is not probed here: audit stays
+environment-only.
+
 ---
 
 ## Error dialects
@@ -5567,6 +5589,19 @@ The gateway mounts the API at `/declarative-assets` (`listen_path: /api/declarat
 - **The hosted route works end to end**: `InitiateHostedUpload` issues temporary credentials for bucket `us-east-1-prod-jcds2-file-objects`, path `tmp/{uuid}/`; a plain S3 `PutObject` at `path + fileName` succeeds, and `CreateAssetPayload` with `{fileName, contentType}` registers it. A fresh asset reads `fileStatus: "syncing"`. The credentials are write-only, so the object cannot be deleted by the caller. This route is the Declarative Assets service's own, not the deprecated Pro `InitiateJCDSUploadV1`.
 - Pagination and the list `name` filter are exercised only on a one-row list; `ListAssets` uses `totalCount` pagination on the spec's `page`/`page-size` (max 100) and has not been probed with more than 100 assets.
 
+
+### `SetDevicesGroupAssignmentV1` privilege moved to `devices:update` (2026-12-17)
+
+v2709 changed the operation's `x-required-privileges` from `device-groups:update`
+to `devices:update`. The authorization policy agrees on its `main` (2026-12-15,
+the `group-assignment` allow block checks `devices:update`) and disagrees on the
+checkout one commit older, which still names `device-groups:update`, so the
+rule changed in the last days. **Wire evidence does not discriminate**: on an
+EU environment credential `SetDevicesGroupAssignmentV1` for an unknown GUID
+answers the routed `412 DEVICE_ASSIGNMENT_NOT_UPDATED` (the 412 is decided after
+authorization), but that credential's grants are opaque, so it could hold either
+privilege or both. Settling it needs a credential granted exactly one.
+`devices:update` is in the published permissions map.
 
 ### Security Cloud device lookup by email is routed (2026-12-09)
 

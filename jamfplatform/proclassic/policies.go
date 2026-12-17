@@ -47,7 +47,7 @@ func (c *Client) GetPolicyByName(ctx context.Context, name string) (*Policy, err
 	return &result, nil
 }
 
-// CreatePolicyByID creates a new policy by ID.
+// CreatePolicyByID creates a new policy.
 //
 // Required privileges: policies:create.
 //
@@ -189,7 +189,7 @@ func (c *Client) GetPolicyByIDSubset(ctx context.Context, id string, subset stri
 	return &result, nil
 }
 
-// CreatePolicyByName creates a new policy by ID.
+// CreatePolicyByName creates a new policy with the specified name.
 //
 // Required privileges: policies:create.
 //

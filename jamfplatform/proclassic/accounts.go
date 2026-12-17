@@ -31,7 +31,7 @@ func (c *Client) GetAccountByUserID(ctx context.Context, id string) (*Account, e
 	return &result, nil
 }
 
-// CreateAccountByUserID creates a new account by ID.
+// CreateAccountByUserID creates a new account.
 //
 // Required privileges: accounts:create.
 //
@@ -93,7 +93,7 @@ func (c *Client) GetAccountGroupByID(ctx context.Context, id string) (*Group, er
 	return &result, nil
 }
 
-// CreateAccountGroupByID creates a new group by ID.
+// CreateAccountGroupByID creates a new account group.
 //
 // Required privileges: accounts:create.
 //
@@ -244,7 +244,7 @@ func (c *Client) ListAccounts(ctx context.Context) (*Accounts, error) {
 	return &result, nil
 }
 
-// CreateAccountGroupByName creates a new group by ID.
+// CreateAccountGroupByName creates a new account group with the specified name.
 //
 // Required privileges: accounts:create.
 //
@@ -259,7 +259,7 @@ func (c *Client) CreateAccountGroupByName(ctx context.Context, name string, requ
 	return nil
 }
 
-// CreateAccountByUsername creates a new account by ID.
+// CreateAccountByUsername creates a new account by username.
 //
 // Required privileges: accounts:create.
 //

@@ -28,7 +28,7 @@ func (c *Client) GetVPPInvitationByID(ctx context.Context, id string) (*VppInvit
 	return &result, nil
 }
 
-// CreateVPPInvitationByID creates a new VPP invitation by ID.
+// CreateVPPInvitationByID creates a new VPP invitation.
 //
 // Required privileges: volume-purchasing-locations:create.
 //

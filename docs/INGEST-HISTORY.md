@@ -15,6 +15,33 @@ at the top.
 
 ## Builds
 
+**v2709 (bundle dated 2026-12-16) ingested: three specs changed, one new operation.** Archive
+SHA-256 `04a7983a31968247614f976c7156234a877e2a4773d934cc38fcdd5c21347f43`.
+`capi`, `securitycloud-devices` and `audit` are `updated (was v2647)`; the other
+eighteen are `unchanged (since v2647)` or earlier. `_permissions/routes.yaml`
+updated, `scopes.yaml` unchanged. No family added or withdrawn.
+
+- **`audit`:** `GET /v1/audit/transactions` published and whitelisted as
+  `FilterAuditTransactions` (cursor pagination over `transactions`, the same
+  filters as `ListAuditEvents`, plus a declared `503` for `QUERY_TIMEOUT` /
+  `QUERY_CAPACITY`). New schema `TransactionPage`. Routed and enforcing the
+  documented contract: [WIRE-FACTS](WIRE-FACTS.md#audit-transactions-filter-is-routed-and-enforces-its-documented-contract-2026-12-17).
+  `TestAcceptance_AuditFilterTransactions` covers it.
+- **`securitycloud-devices`:** `SetDevicesGroupAssignmentV1` privilege
+  `device-groups:update` -> `devices:update`, and its description now says an
+  Automatic device cannot be moved with `PUT /v1/devices/group`. The policy repo's
+  `main` agrees; wire does not discriminate:
+  [WIRE-FACTS](WIRE-FACTS.md#setdevicesgroupassignmentv1-privilege-moved-to-devicesupdate-2026-12-17).
+- **`capi`:** 118 operation summaries reworded (`Creates a new group by ID` ->
+  `Creates a new account group`, and so on) with no path, schema, enum or
+  privilege change. The summary is the method comment, so godoc moves in about 50
+  `proclassic` files and nothing else.
+- **Generated diff:** the three `api/*.json`, `audit` (one method, one type, its
+  test and registry row), the two `securitycloud` privilege lines, and the
+  `proclassic` comments. A regeneration with no `testing/` is identical, so CI
+  parity holds. No pointer-ness change.
+- **Open upstream:** nothing to report. The `503` responses were not provoked.
+
 **Spec overlay `jamf-app-catalog` introduced (2026-12-09), no bundle change.** The
 `blueprints` spec gains a mechanism for a change that is published upstream but
 not yet in a bundle: `overlays` in `tools/generate/config.json`

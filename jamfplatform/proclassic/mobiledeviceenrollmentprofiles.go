@@ -31,7 +31,7 @@ func (c *Client) GetMobileDeviceEnrollmentProfileByID(ctx context.Context, id st
 	return &result, nil
 }
 
-// CreateMobileDeviceEnrollmentProfileByID creates a new mobile device enrollment profile by ID.
+// CreateMobileDeviceEnrollmentProfileByID creates a new mobile device enrollment profile.
 //
 // Required privileges: enrollment-profiles:create.
 //
@@ -137,7 +137,7 @@ func (c *Client) ListMobileDeviceEnrollmentProfiles(ctx context.Context) (*Mobil
 	return &result, nil
 }
 
-// GetMobileDeviceEnrollmentProfileByIDSubset finds a subset of data for an enrollment profile.
+// GetMobileDeviceEnrollmentProfileByIDSubset finds a subset of data for an enrollment profile by ID.
 //
 // Required privileges: enrollment-profiles:read.
 //
@@ -218,7 +218,7 @@ func (c *Client) GetMobileDeviceEnrollmentProfileByNameSubset(ctx context.Contex
 	return &result, nil
 }
 
-// GetMobileDeviceEnrollmentProfileByInvitationSubset finds a subset of data for an enrollment profile.
+// GetMobileDeviceEnrollmentProfileByInvitationSubset finds a subset of data for an enrollment profile by invitation code.
 //
 // Required privileges: enrollment-profiles:read.
 //
@@ -236,7 +236,7 @@ func (c *Client) GetMobileDeviceEnrollmentProfileByInvitationSubset(ctx context.
 	return &result, nil
 }
 
-// CreateMobileDeviceEnrollmentProfileByInvitation creates a new mobile device enrollment profile by ID.
+// CreateMobileDeviceEnrollmentProfileByInvitation creates a new mobile device enrollment profile by invitation code.
 //
 // Required privileges: enrollment-profiles:create.
 //
@@ -251,7 +251,7 @@ func (c *Client) CreateMobileDeviceEnrollmentProfileByInvitation(ctx context.Con
 	return nil
 }
 
-// CreateMobileDeviceEnrollmentProfileByName creates a new mobile device enrollment profile by ID.
+// CreateMobileDeviceEnrollmentProfileByName creates a new mobile device enrollment profile with the specified name.
 //
 // Required privileges: enrollment-profiles:create.
 //

@@ -17291,7 +17291,7 @@
             ]
           }
         ],
-        "summary": "Creates a new group by ID",
+        "summary": "Creates a new account group",
         "tags": [
           "accounts"
         ],
@@ -17472,7 +17472,7 @@
             ]
           }
         ],
-        "summary": "Creates a new group by ID",
+        "summary": "Creates a new account group with the specified name",
         "tags": [
           "accounts"
         ],
@@ -17653,7 +17653,7 @@
             ]
           }
         ],
-        "summary": "Creates a new account by ID",
+        "summary": "Creates a new account",
         "tags": [
           "accounts"
         ],
@@ -17834,7 +17834,7 @@
             ]
           }
         ],
-        "summary": "Creates a new account by ID",
+        "summary": "Creates a new account by username",
         "tags": [
           "accounts"
         ],
@@ -18333,7 +18333,7 @@
             ]
           }
         ],
-        "summary": "Creates a new advanced computer search",
+        "summary": "Creates a new advanced computer search with the specified name",
         "tags": [
           "advancedcomputersearches"
         ],
@@ -18736,7 +18736,7 @@
             ]
           }
         ],
-        "summary": "Creates a new advanced mobile device search",
+        "summary": "Creates a new advanced mobile device search with the specified name",
         "tags": [
           "advancedmobiledevicesearches"
         ],
@@ -18960,7 +18960,7 @@
             ]
           }
         ],
-        "summary": "Creates a new advanced user search by ID",
+        "summary": "Creates a new advanced user search",
         "tags": [
           "advancedusersearches"
         ],
@@ -19139,7 +19139,7 @@
             ]
           }
         ],
-        "summary": "Creates a new advanced user search by ID",
+        "summary": "Creates a new advanced user search with the specified name",
         "tags": [
           "advancedusersearches"
         ],
@@ -19417,7 +19417,7 @@
             ]
           }
         ],
-        "summary": "Creates a new allowed file extension value by ID",
+        "summary": "Creates a new allowed file extension value",
         "tags": [
           "allowedfileextensions"
         ],
@@ -19778,7 +19778,7 @@
             ]
           }
         ],
-        "summary": "Creates a new building",
+        "summary": "Creates a new building with the specified name",
         "tags": [
           "buildings"
         ],
@@ -20002,7 +20002,7 @@
             ]
           }
         ],
-        "summary": "Creates a new category by ID",
+        "summary": "Creates a new category",
         "tags": [
           "categories"
         ],
@@ -20181,7 +20181,7 @@
             ]
           }
         ],
-        "summary": "Creates a new category by ID",
+        "summary": "Creates a new category with the specified name",
         "tags": [
           "categories"
         ],
@@ -20405,7 +20405,7 @@
             ]
           }
         ],
-        "summary": "Creates a new class by ID",
+        "summary": "Creates a new class",
         "tags": [
           "classes"
         ],
@@ -20584,7 +20584,7 @@
             ]
           }
         ],
-        "summary": "Creates a new class by ID",
+        "summary": "Creates a new class with the specified name",
         "tags": [
           "classes"
         ],
@@ -20996,7 +20996,7 @@
             ]
           }
         ],
-        "summary": "Finds computer applications by name and version",
+        "summary": "Finds computer applications by name and version with inventory data",
         "tags": [
           "computerapplications"
         ],
@@ -21545,7 +21545,7 @@
             ]
           }
         ],
-        "summary": "Finds all computer commands by name",
+        "summary": "Finds all computer commands for a specified command",
         "tags": [
           "computercommands"
         ],
@@ -21755,7 +21755,7 @@
             ]
           }
         ],
-        "summary": "Finds a computer command by UUID",
+        "summary": "Finds the status of a computer command by UUID",
         "tags": [
           "computercommands"
         ],
@@ -21989,7 +21989,7 @@
             ]
           }
         ],
-        "summary": "Creates a new computer extension attribute by ID",
+        "summary": "Creates a new computer extension attribute",
         "tags": [
           "computerextensionattributes"
         ],
@@ -22168,7 +22168,7 @@
             ]
           }
         ],
-        "summary": "Creates a new computer extension attribute by ID",
+        "summary": "Creates a new computer extension attribute with the specified name",
         "tags": [
           "computerextensionattributes"
         ],
@@ -22392,7 +22392,7 @@
             ]
           }
         ],
-        "summary": "Creates a new computer group by ID",
+        "summary": "Creates a new computer group",
         "tags": [
           "computergroups"
         ],
@@ -22571,7 +22571,7 @@
             ]
           }
         ],
-        "summary": "Creates a new computer group by ID",
+        "summary": "Creates a new computer group with the specified name",
         "tags": [
           "computergroups"
         ],
@@ -23737,7 +23737,7 @@
             ]
           }
         ],
-        "summary": "Deletes a computer invitation by invitation",
+        "summary": "Deletes a computer invitation by invitation code",
         "tags": [
           "computerinvitations"
         ],
@@ -23789,7 +23789,7 @@
             ]
           }
         ],
-        "summary": "Finds computer invitations by invitation",
+        "summary": "Finds computer invitations by invitation code",
         "tags": [
           "computerinvitations"
         ],
@@ -23836,7 +23836,7 @@
             ]
           }
         ],
-        "summary": "Creates a new computer invitation by invitation",
+        "summary": "Creates a new computer invitation by invitation code",
         "tags": [
           "computerinvitations"
         ],
@@ -23880,7 +23880,7 @@
             ]
           }
         ],
-        "summary": "Deletes a computer invitation by invitation",
+        "summary": "Deletes a computer invitation by name",
         "tags": [
           "computerinvitations"
         ],
@@ -23932,7 +23932,7 @@
             ]
           }
         ],
-        "summary": "Finds computer invitations by invitation",
+        "summary": "Finds computer invitations by name",
         "tags": [
           "computerinvitations"
         ],
@@ -23979,7 +23979,7 @@
             ]
           }
         ],
-        "summary": "Creates a new computer invitation by invitation",
+        "summary": "Creates a new computer invitation with the specified name",
         "tags": [
           "computerinvitations"
         ],
@@ -24818,7 +24818,7 @@
             ]
           }
         ],
-        "summary": "Creates a computer",
+        "summary": "Creates a computer by MAC address",
         "tags": [
           "computers"
         ],
@@ -24864,7 +24864,7 @@
             ]
           }
         ],
-        "summary": "Deprecated - Searches for computers that match the provided name parameter",
+        "summary": "Deprecated - Searches for computers by name",
         "tags": [
           "computers"
         ],
@@ -24908,7 +24908,7 @@
             ]
           }
         ],
-        "summary": "Deprecated - Searches for computers that match the provided parameter",
+        "summary": "Deprecated - Searches for computers matching a simple search term",
         "tags": [
           "computers"
         ],
@@ -24953,7 +24953,7 @@
             ]
           }
         ],
-        "summary": "Creates a computer",
+        "summary": "Creates a computer with the specified name",
         "tags": [
           "computers"
         ],
@@ -25000,7 +25000,7 @@
             ]
           }
         ],
-        "summary": "Creates a computer",
+        "summary": "Creates a computer by serial number",
         "tags": [
           "computers"
         ],
@@ -25047,7 +25047,7 @@
             ]
           }
         ],
-        "summary": "Creates a computer",
+        "summary": "Creates a computer by UDID",
         "tags": [
           "computers"
         ],
@@ -25230,7 +25230,7 @@
             ]
           }
         ],
-        "summary": "Creates a new department by ID",
+        "summary": "Creates a new department",
         "tags": [
           "departments"
         ],
@@ -25397,7 +25397,7 @@
             ]
           }
         ],
-        "summary": "Creates a new department by ID",
+        "summary": "Creates a new department with the specified name",
         "tags": [
           "departments"
         ],
@@ -25621,7 +25621,7 @@
             ]
           }
         ],
-        "summary": "Creates a new directory binding by ID",
+        "summary": "Creates a new directory binding",
         "tags": [
           "directorybindings"
         ],
@@ -25800,7 +25800,7 @@
             ]
           }
         ],
-        "summary": "Creates a new directory binding by ID",
+        "summary": "Creates a new directory binding with the specified name",
         "tags": [
           "directorybindings"
         ],
@@ -26024,7 +26024,7 @@
             ]
           }
         ],
-        "summary": "Creates a new disk encryption configuration by ID",
+        "summary": "Creates a new disk encryption configuration",
         "tags": [
           "diskencryptionconfigurations"
         ],
@@ -26203,7 +26203,7 @@
             ]
           }
         ],
-        "summary": "Creates a new disk encryption configuration by ID",
+        "summary": "Creates a new disk encryption configuration with the specified name",
         "tags": [
           "diskencryptionconfigurations"
         ],
@@ -26427,7 +26427,7 @@
             ]
           }
         ],
-        "summary": "Creates a new distribution point by ID",
+        "summary": "Creates a new distribution point",
         "tags": [
           "distributionpoints"
         ],
@@ -26606,7 +26606,7 @@
             ]
           }
         ],
-        "summary": "Creates a new distribution point by ID",
+        "summary": "Creates a new distribution point with the specified name",
         "tags": [
           "distributionpoints"
         ],
@@ -26830,7 +26830,7 @@
             ]
           }
         ],
-        "summary": "Creates a new dock item by ID",
+        "summary": "Creates a new dock item",
         "tags": [
           "dockitems"
         ],
@@ -27009,7 +27009,7 @@
             ]
           }
         ],
-        "summary": "Creates a new dock item by ID",
+        "summary": "Creates a new dock item with the specified name",
         "tags": [
           "dockitems"
         ],
@@ -27233,7 +27233,7 @@
             ]
           }
         ],
-        "summary": "Creates a new ebook by ID",
+        "summary": "Creates a new ebook",
         "tags": [
           "ebooks"
         ],
@@ -27468,7 +27468,7 @@
             ]
           }
         ],
-        "summary": "Creates a new ebook by ID",
+        "summary": "Creates a new ebook with the specified name",
         "tags": [
           "ebooks"
         ],
@@ -28189,7 +28189,7 @@
             ]
           }
         ],
-        "summary": "Creates a new iBeacon region by ID",
+        "summary": "Creates a new iBeacon region",
         "tags": [
           "ibeacons"
         ],
@@ -28368,7 +28368,7 @@
             ]
           }
         ],
-        "summary": "Creates a new iBeacon region by ID",
+        "summary": "Creates a new iBeacon region with the specified name",
         "tags": [
           "ibeacons"
         ],
@@ -28499,7 +28499,7 @@
             ]
           }
         ],
-        "summary": "Updates an existing infrastructure manager by ID",
+        "summary": "Deletes an infrastructure manager by ID",
         "tags": [
           "infrastructuremanager"
         ],
@@ -28782,7 +28782,7 @@
             ]
           }
         ],
-        "summary": "Creates a new JSON Web Token configuration by ID",
+        "summary": "Creates a new JSON Web Token configuration",
         "tags": [
           "jsonwebtokenconfigurations"
         ],
@@ -29052,7 +29052,7 @@
             ]
           }
         ],
-        "summary": "Creates a new LDAP server by ID",
+        "summary": "Creates a new LDAP server",
         "tags": [
           "ldapservers"
         ],
@@ -29381,7 +29381,7 @@
             ]
           }
         ],
-        "summary": "Creates a new LDAP server by ID",
+        "summary": "Creates a new LDAP server with the specified name",
         "tags": [
           "ldapservers"
         ],
@@ -29605,7 +29605,7 @@
             ]
           }
         ],
-        "summary": "Creates new licensed software by ID",
+        "summary": "Creates new licensed software",
         "tags": [
           "licensedsoftware"
         ],
@@ -29784,7 +29784,7 @@
             ]
           }
         ],
-        "summary": "Creates new licensed software by ID",
+        "summary": "Creates new licensed software with the specified name",
         "tags": [
           "licensedsoftware"
         ],
@@ -30171,7 +30171,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mac application by ID",
+        "summary": "Creates a new mac application",
         "tags": [
           "macapplications"
         ],
@@ -30408,7 +30408,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mac application by ID",
+        "summary": "Creates a new mac application with the specified name",
         "tags": [
           "macapplications"
         ],
@@ -31001,7 +31001,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device application by ID",
+        "summary": "Creates a new mobile device application",
         "tags": [
           "mobiledeviceapplications"
         ],
@@ -31239,7 +31239,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device application by ID",
+        "summary": "Creates a new mobile device application with the specified name",
         "tags": [
           "mobiledeviceapplications"
         ],
@@ -31444,7 +31444,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device command",
+        "summary": "Creates a new mobile device command from the request body",
         "tags": [
           "mobiledevicecommands"
         ],
@@ -31549,7 +31549,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device command",
+        "summary": "Creates a new mobile device command for a specified command",
         "tags": [
           "mobiledevicecommands"
         ],
@@ -31610,7 +31610,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device command",
+        "summary": "Creates a new mobile device command for devices by ID",
         "tags": [
           "mobiledevicecommands"
         ],
@@ -31680,7 +31680,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device command",
+        "summary": "Creates a new mobile device command with a parameter for devices by ID",
         "tags": [
           "mobiledevicecommands"
         ],
@@ -31759,7 +31759,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device command",
+        "summary": "Creates a new mobile device command with a parameter and version for devices by ID",
         "tags": [
           "mobiledevicecommands"
         ],
@@ -31866,7 +31866,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device command",
+        "summary": "Creates a new mobile device command with the specified name",
         "tags": [
           "mobiledevicecommands"
         ],
@@ -32102,7 +32102,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device configuration profile by ID",
+        "summary": "Creates a new mobile device configuration profile",
         "tags": [
           "mobiledeviceconfigurationprofiles"
         ],
@@ -32337,7 +32337,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device configuration profile by ID",
+        "summary": "Creates a new mobile device configuration profile with the specified name",
         "tags": [
           "mobiledeviceconfigurationprofiles"
         ],
@@ -32629,7 +32629,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device enrollment profile by ID",
+        "summary": "Creates a new mobile device enrollment profile",
         "tags": [
           "mobiledeviceenrollmentprofiles"
         ],
@@ -32730,7 +32730,7 @@
             ]
           }
         ],
-        "summary": "Finds a subset of data for an enrollment profile",
+        "summary": "Finds a subset of data for an enrollment profile by ID",
         "tags": [
           "mobiledeviceenrollmentprofiles"
         ],
@@ -32865,7 +32865,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device enrollment profile by ID",
+        "summary": "Creates a new mobile device enrollment profile by invitation code",
         "tags": [
           "mobiledeviceenrollmentprofiles"
         ],
@@ -32966,7 +32966,7 @@
             ]
           }
         ],
-        "summary": "Finds a subset of data for an enrollment profile",
+        "summary": "Finds a subset of data for an enrollment profile by invitation code",
         "tags": [
           "mobiledeviceenrollmentprofiles"
         ],
@@ -33101,7 +33101,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device enrollment profile by ID",
+        "summary": "Creates a new mobile device enrollment profile with the specified name",
         "tags": [
           "mobiledeviceenrollmentprofiles"
         ],
@@ -33394,7 +33394,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device extension attribute by ID",
+        "summary": "Creates a new mobile device extension attribute",
         "tags": [
           "mobiledeviceextensionattributes"
         ],
@@ -33573,7 +33573,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device extension attribute by ID",
+        "summary": "Creates a new mobile device extension attribute with the specified name",
         "tags": [
           "mobiledeviceextensionattributes"
         ],
@@ -33797,7 +33797,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device group by ID",
+        "summary": "Creates a new mobile device group",
         "tags": [
           "mobiledevicegroups"
         ],
@@ -33976,7 +33976,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device group by ID",
+        "summary": "Creates a new mobile device group with the specified name",
         "tags": [
           "mobiledevicegroups"
         ],
@@ -34727,7 +34727,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device invitation by id",
+        "summary": "Updates a mobile device invitation by invitation code",
         "tags": [
           "mobiledeviceinvitations"
         ],
@@ -35027,7 +35027,7 @@
             ]
           }
         ],
-        "summary": "Finds a mobile device provisioning profiles by id",
+        "summary": "Finds a subset of data for a mobile device provisioning profile by ID",
         "tags": [
           "mobiledeviceprovisioningprofiles"
         ],
@@ -35161,7 +35161,7 @@
             ]
           }
         ],
-        "summary": "Creates a mobile device provisioning profiles by name",
+        "summary": "Creates a mobile device provisioning profiles with the specified name",
         "tags": [
           "mobiledeviceprovisioningprofiles"
         ],
@@ -35588,7 +35588,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device by ID",
+        "summary": "Creates a new mobile device",
         "tags": [
           "mobiledevices"
         ],
@@ -35835,7 +35835,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device by ID",
+        "summary": "Creates a new mobile device by MAC address",
         "tags": [
           "mobiledevices"
         ],
@@ -36072,7 +36072,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device by ID",
+        "summary": "Creates a new mobile device with the specified name",
         "tags": [
           "mobiledevices"
         ],
@@ -36255,7 +36255,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device by ID",
+        "summary": "Creates a new mobile device by serial number",
         "tags": [
           "mobiledevices"
         ],
@@ -36438,7 +36438,7 @@
             ]
           }
         ],
-        "summary": "Creates a new mobile device by ID",
+        "summary": "Creates a new mobile device by UDID",
         "tags": [
           "mobiledevices"
         ],
@@ -36665,7 +36665,7 @@
             ]
           }
         ],
-        "summary": "Creates a new network segment by ID",
+        "summary": "Creates a new network segment",
         "tags": [
           "networksegments"
         ],
@@ -36844,7 +36844,7 @@
             ]
           }
         ],
-        "summary": "Creates a new network segment by ID",
+        "summary": "Creates a new network segment with the specified name",
         "tags": [
           "networksegments"
         ],
@@ -37068,7 +37068,7 @@
             ]
           }
         ],
-        "summary": "Creates a new OS X configuration profile by ID",
+        "summary": "Creates a new OS X configuration profile",
         "tags": [
           "osxconfigurationprofiles"
         ],
@@ -37303,7 +37303,7 @@
             ]
           }
         ],
-        "summary": "Creates a new OS X configuration profile by ID",
+        "summary": "Creates a new OS X configuration profile with the specified name",
         "tags": [
           "osxconfigurationprofiles"
         ],
@@ -37595,7 +37595,7 @@
             ]
           }
         ],
-        "summary": "Creates a new package by ID",
+        "summary": "Creates a new package",
         "tags": [
           "packages"
         ],
@@ -37774,7 +37774,7 @@
             ]
           }
         ],
-        "summary": "Creates a new package by ID",
+        "summary": "Creates a new package with the specified name",
         "tags": [
           "packages"
         ],
@@ -38386,7 +38386,7 @@
             ]
           }
         ],
-        "summary": "Create a new patch external source by ID",
+        "summary": "Create a new patch external source",
         "tags": [
           "patchexternalsources"
         ],
@@ -38472,7 +38472,7 @@
             ]
           }
         ],
-        "summary": "Deletes a patch external source by ID",
+        "summary": "Deletes a patch external source by name",
         "tags": [
           "patchexternalsources"
         ],
@@ -38564,7 +38564,7 @@
             ]
           }
         ],
-        "summary": "Create a new patch external source by name",
+        "summary": "Create a new patch external source with the specified name",
         "tags": [
           "patchexternalsources"
         ],
@@ -39718,7 +39718,7 @@
             ]
           }
         ],
-        "summary": "Creates a new policy by ID",
+        "summary": "Creates a new policy",
         "tags": [
           "policies"
         ],
@@ -39963,7 +39963,7 @@
             ]
           }
         ],
-        "summary": "Creates a new policy by ID",
+        "summary": "Creates a new policy with the specified name",
         "tags": [
           "policies"
         ],
@@ -40187,7 +40187,7 @@
             ]
           }
         ],
-        "summary": "Creates a new printer by ID",
+        "summary": "Creates a new printer",
         "tags": [
           "printers"
         ],
@@ -40366,7 +40366,7 @@
             ]
           }
         ],
-        "summary": "Creates a new printer by ID",
+        "summary": "Creates a new printer with the specified name",
         "tags": [
           "printers"
         ],
@@ -40590,7 +40590,7 @@
             ]
           }
         ],
-        "summary": "Creates a new removable Mac address by ID",
+        "summary": "Creates a new removable Mac address",
         "tags": [
           "removablemacaddresses"
         ],
@@ -40769,7 +40769,7 @@
             ]
           }
         ],
-        "summary": "Creates a new removable Mac address by ID",
+        "summary": "Creates a new removable Mac address with the specified name",
         "tags": [
           "removablemacaddresses"
         ],
@@ -40993,7 +40993,7 @@
             ]
           }
         ],
-        "summary": "Creates a new restricted software by ID",
+        "summary": "Creates a new restricted software",
         "tags": [
           "restrictedsoftware"
         ],
@@ -41172,7 +41172,7 @@
             ]
           }
         ],
-        "summary": "Creates a new restricted software by ID",
+        "summary": "Creates a new restricted software with the specified name",
         "tags": [
           "restrictedsoftware"
         ],
@@ -41528,7 +41528,7 @@
             ]
           }
         ],
-        "summary": "Creates a new script by ID",
+        "summary": "Creates a new script",
         "tags": [
           "scripts"
         ],
@@ -41707,7 +41707,7 @@
             ]
           }
         ],
-        "summary": "Creates a new script by ID",
+        "summary": "Creates a new script with the specified name",
         "tags": [
           "scripts"
         ],
@@ -41931,7 +41931,7 @@
             ]
           }
         ],
-        "summary": "Creates a new site by ID",
+        "summary": "Creates a new site",
         "tags": [
           "sites"
         ],
@@ -42110,7 +42110,7 @@
             ]
           }
         ],
-        "summary": "Creates a new site by ID",
+        "summary": "Creates a new site with the specified name",
         "tags": [
           "sites"
         ],
@@ -42422,7 +42422,7 @@
             ]
           }
         ],
-        "summary": "Creates a new software update server by ID",
+        "summary": "Creates a new software update server",
         "tags": [
           "softwareupdateservers"
         ],
@@ -42601,7 +42601,7 @@
             ]
           }
         ],
-        "summary": "Creates a new software update server by ID",
+        "summary": "Creates a new software update server with the specified name",
         "tags": [
           "softwareupdateservers"
         ],
@@ -42825,7 +42825,7 @@
             ]
           }
         ],
-        "summary": "Creates a new user extension attribute by ID",
+        "summary": "Creates a new user extension attribute",
         "tags": [
           "userextensionattributes"
         ],
@@ -43004,7 +43004,7 @@
             ]
           }
         ],
-        "summary": "Creates a new user extension attribute by ID",
+        "summary": "Creates a new user extension attribute with the specified name",
         "tags": [
           "userextensionattributes"
         ],
@@ -43228,7 +43228,7 @@
             ]
           }
         ],
-        "summary": "Creates user groups by ID",
+        "summary": "Creates user groups",
         "tags": [
           "usergroups"
         ],
@@ -43407,7 +43407,7 @@
             ]
           }
         ],
-        "summary": "Creates user groups by ID",
+        "summary": "Creates user groups with the specified name",
         "tags": [
           "usergroups"
         ],
@@ -43685,7 +43685,7 @@
             ]
           }
         ],
-        "summary": "Creates a new user by ID",
+        "summary": "Creates a new user",
         "tags": [
           "users"
         ],
@@ -43864,7 +43864,7 @@
             ]
           }
         ],
-        "summary": "Creates a new user by ID",
+        "summary": "Creates a new user with the specified name",
         "tags": [
           "users"
         ],
@@ -44088,7 +44088,7 @@
             ]
           }
         ],
-        "summary": "Creates a new VPP account by ID",
+        "summary": "Creates a new VPP account",
         "tags": [
           "vppaccounts"
         ],
@@ -44312,7 +44312,7 @@
             ]
           }
         ],
-        "summary": "Creates a new VPP assignment by ID",
+        "summary": "Creates a new VPP assignment",
         "tags": [
           "vppassignments"
         ],
@@ -44536,7 +44536,7 @@
             ]
           }
         ],
-        "summary": "Creates a new VPP invitation by ID",
+        "summary": "Creates a new VPP invitation",
         "tags": [
           "vppinvitations"
         ],
@@ -44816,7 +44816,7 @@
             ]
           }
         ],
-        "summary": "Creates a new webhook by ID",
+        "summary": "Creates a new webhook",
         "tags": [
           "webhooks"
         ],
@@ -44995,7 +44995,7 @@
             ]
           }
         ],
-        "summary": "Creates a new webhook by ID",
+        "summary": "Creates a new webhook with the specified name",
         "tags": [
           "webhooks"
         ],

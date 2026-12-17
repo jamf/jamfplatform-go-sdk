@@ -31,7 +31,7 @@ func (c *Client) GetUserGroupByID(ctx context.Context, id string) (*UserGroup, e
 	return &result, nil
 }
 
-// CreateUserGroupByID creates user groups by ID.
+// CreateUserGroupByID creates user groups.
 //
 // Required privileges: user-groups:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListUserGroups(ctx context.Context) (*UserGroups, error) {
 	return &result, nil
 }
 
-// CreateUserGroupByName creates user groups by ID.
+// CreateUserGroupByName creates user groups with the specified name.
 //
 // Required privileges: user-groups:create.
 //

@@ -31,7 +31,7 @@ func (c *Client) GetDirectoryBindingByID(ctx context.Context, id string) (*Direc
 	return &result, nil
 }
 
-// CreateDirectoryBindingByID creates a new directory binding by ID.
+// CreateDirectoryBindingByID creates a new directory binding.
 //
 // Required privileges: directory-bindings:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListDirectoryBindings(ctx context.Context) (*DirectoryBindings,
 	return &result, nil
 }
 
-// CreateDirectoryBindingByName creates a new directory binding by ID.
+// CreateDirectoryBindingByName creates a new directory binding with the specified name.
 //
 // Required privileges: directory-bindings:create.
 //

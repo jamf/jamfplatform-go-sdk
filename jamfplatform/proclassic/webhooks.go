@@ -31,7 +31,7 @@ func (c *Client) GetWebhookByID(ctx context.Context, id string) (*Webhook, error
 	return &result, nil
 }
 
-// CreateWebhookByID creates a new webhook by ID.
+// CreateWebhookByID creates a new webhook.
 //
 // Required privileges: webhooks:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListWebhooks(ctx context.Context) (*Webhooks, error) {
 	return &result, nil
 }
 
-// CreateWebhookByName creates a new webhook by ID.
+// CreateWebhookByName creates a new webhook with the specified name.
 //
 // Required privileges: webhooks:create.
 //

@@ -31,7 +31,7 @@ func (c *Client) GetLicensedSoftwareByID(ctx context.Context, id string) (*Licen
 	return &result, nil
 }
 
-// CreateLicensedSoftwareByID creates new licensed software by ID.
+// CreateLicensedSoftwareByID creates new licensed software.
 //
 // Required privileges: licensed-software:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) ListLicensedSoftware(ctx context.Context) (*LicensedSoftwareAll
 	return &result, nil
 }
 
-// CreateLicensedSoftwareByName creates new licensed software by ID.
+// CreateLicensedSoftwareByName creates new licensed software with the specified name.
 //
 // Required privileges: licensed-software:create.
 //

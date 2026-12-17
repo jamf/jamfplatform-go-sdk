@@ -31,7 +31,7 @@ func (c *Client) GetClassicPackageByID(ctx context.Context, id string) (*Package
 	return &result, nil
 }
 
-// CreateClassicPackageByID creates a new package by ID.
+// CreateClassicPackageByID creates a new package.
 //
 // Required privileges: packages:create.
 //
@@ -136,7 +136,7 @@ func (c *Client) UpdateClassicPackageByName(ctx context.Context, name string, re
 	return nil
 }
 
-// CreateClassicPackageByName creates a new package by ID.
+// CreateClassicPackageByName creates a new package with the specified name.
 //
 // Required privileges: packages:create.
 //

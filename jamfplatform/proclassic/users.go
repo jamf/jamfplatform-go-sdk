@@ -31,7 +31,7 @@ func (c *Client) GetUserByID(ctx context.Context, id string) (*User, error) {
 	return &result, nil
 }
 
-// CreateUserByID creates a new user by ID.
+// CreateUserByID creates a new user.
 //
 // Required privileges: users:create.
 //
@@ -152,7 +152,7 @@ func (c *Client) ListUsers(ctx context.Context) (*Users, error) {
 	return &result, nil
 }
 
-// CreateUserByName creates a new user by ID.
+// CreateUserByName creates a new user with the specified name.
 //
 // Required privileges: users:create.
 //
