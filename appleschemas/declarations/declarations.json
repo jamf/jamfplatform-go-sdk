@@ -1,12 +1,12 @@
 {
  "source": "https://github.com/apple/device-management",
  "commits": {
-  "release": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
+  "release": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c"
  },
  "refs": [
   "release"
  ],
- "release": "Release-v27.2",
+ "release": "Release-v27.3",
  "declarations": {
   "com.apple.activation.simple": {
    "title": "Activation:Simple",
@@ -597,7 +597,8 @@
       "type": "string",
       "enum": [
        "EAS",
-       "EWS"
+       "EWS",
+       "Graph"
       ],
       "refs": [
        "release"
@@ -1874,6 +1875,25 @@
        ]
       }
      },
+     "refs": [
+      "release"
+     ]
+    }
+   },
+   "refs": [
+    "release"
+   ]
+  },
+  "com.apple.configuration.battery.settings": {
+   "title": "Battery Settings",
+   "kind": "CONFIGURATION",
+   "keys": {
+    "ShipMode": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "shippable"
+     ],
      "refs": [
       "release"
      ]
@@ -6705,6 +6725,18 @@
    "title": "Siri Settings",
    "kind": "CONFIGURATION",
    "keys": {
+    "AllowAutomaticNotes": {
+     "type": "boolean",
+     "refs": [
+      "release"
+     ]
+    },
+    "AllowLiveRewind": {
+     "type": "boolean",
+     "refs": [
+      "release"
+     ]
+    },
     "AllowSiriAI": {
      "type": "boolean",
      "refs": [
@@ -7344,6 +7376,7 @@
   "device.operating-system.supplemental.extra-version",
   "device.operating-system.version",
   "device.power.battery-health",
+  "device.power.battery-ship-mode",
   "device.system.health",
   "diskmanagement.filevault.enabled",
   "enhanced-logging.applecare-token",

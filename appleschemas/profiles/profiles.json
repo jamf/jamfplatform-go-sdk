@@ -1,12 +1,12 @@
 {
  "source": "https://github.com/apple/device-management",
  "commits": {
-  "release": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
+  "release": "4247d8083a5d86f9e10df303ba5f60d7e5f48f3c"
  },
  "refs": [
   "release"
  ],
- "release": "Release-v27.2",
+ "release": "Release-v27.3",
  "payloads": {
   ".GlobalPreferences": {
    "title": "Global Preferences",
